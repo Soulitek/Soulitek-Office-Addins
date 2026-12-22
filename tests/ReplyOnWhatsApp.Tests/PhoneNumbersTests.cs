@@ -77,6 +77,17 @@ namespace ReplyOnWhatsApp.Tests
             Assert.True(line.Length <= 60, line);
         }
 
+        [Fact]
+        public void Long_line_starts_with_a_whole_word() => Assert.Equal(
+            "עם יוסי מהמחסן, הוא זמין כל יום עד ארבע בטלפון 052-7654321",
+            PhoneNumbers.Find("אפשר לדבר גם עם יוסי מהמחסן, הוא זמין כל יום עד ארבע בטלפון 052-7654321 או במשרד").Single().Line);
+
+        [Theory]
+        [InlineData("נייד 052-7654321 של יוסי מהמחסן, הוא זמין כל יום משמונה בבוקר עד ארבע", "נייד 052-7654321 של יוסי מהמחסן, הוא זמין כל יום משמונה")]
+        [InlineData("052-7654321,אאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאאא", "052-7654321")]
+        public void Long_line_ends_with_a_whole_word(string text, string expected) =>
+            Assert.Equal(expected, PhoneNumbers.Find(text).Single().Line);
+
         [Theory]
         [InlineData("+44 7700 900123", "447700900123")]
         [InlineData("M: +1 (212) 555-1234 | F", "12125551234")]

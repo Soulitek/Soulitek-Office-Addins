@@ -70,10 +70,23 @@ namespace ReplyOnWhatsApp
             if (end - start > LineLength)
             {
                 // A long line: keep the number, and the words before it that say whose it is.
-                start = Math.Max(start, match.Index + match.Length - LineLength);
-                if (char.IsLowSurrogate(text[start])) start++;
+                // Only whole words, or just the number when there is no space to cut at.
+                var numberEnd = match.Index + match.Length;
+                if (numberEnd - LineLength > start)
+                {
+                    var from = numberEnd - LineLength;
+                    var space = text.IndexOf(' ', from - 1, match.Index - from + 1);
+                    start = space < 0 ? match.Index : space + 1;
+                    end = numberEnd;
+                }
+                else
+                {
+                    var to = start + LineLength;
+                    var space = text.LastIndexOf(' ', to, to - numberEnd + 1);
+                    end = space < 0 ? numberEnd : space;
+                }
             }
-            return PlainText.Cut(text.Substring(start, end - start), LineLength).Trim();
+            return text.Substring(start, end - start).Trim();
         }
     }
 }
