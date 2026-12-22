@@ -30,6 +30,8 @@ namespace PdfMaker
             }
         }
 
+        public void AddPdf(string path) => PdfFile.AddTo(document, path);
+
         public void Save(string path) => document.Save(path);
     }
 }

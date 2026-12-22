@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Like a 32-bit Outlook. The tests themselves run in 64-bit. -->
+    <PlatformTarget>x86</PlatformTarget>
+  </PropertyGroup>
+</Project>

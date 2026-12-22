@@ -29,6 +29,7 @@ namespace PdfMaker
                     {
                         case Kind.Photo:
                         case Kind.Heic: return Photo.Look(path, kind);
+                        case Kind.Pdf: return PdfFile.Look(path);
                         default: throw new ProblemException(Problem.NotSupported);
                     }
                 });
@@ -56,6 +57,9 @@ namespace PdfMaker
                         case Kind.Heic:
                             var jpg = Photo.ToJpg(path, kind, quarterTurns, out var width, out var height);
                             joined.AddPhoto(jpg, width, height);
+                            return Problem.None;
+                        case Kind.Pdf:
+                            joined.AddPdf(path);
                             return Problem.None;
                         default:
                             return Problem.NotSupported;
