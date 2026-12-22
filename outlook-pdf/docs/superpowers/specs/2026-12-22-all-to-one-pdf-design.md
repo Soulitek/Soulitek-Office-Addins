@@ -1,6 +1,6 @@
 # "Everything into one PDF" button for Outlook: design
 
-Date: 2026-12-22. **Waiting for Eitan's approval.** Eitan picked the idea and one line: a customer sent 8 photos of documents, and we get one tidy file. Everything marked **(call)** was decided while writing this document.
+Date: 2026-12-22. Approved by Eitan in chat, without Word files in version 1. Eitan picked the idea and one line: a customer sent 8 photos of documents, and we get one tidy file. Everything marked **(call)** was decided while writing this document.
 
 ## Why
 
@@ -46,7 +46,7 @@ After "צור PDF" the folder opens with the new file selected.
 - The order at the start is the order in the email.
 - A PDF that opens without a password but forbids editing or copying does go in, and the joined file no longer has those restrictions **(call)**.
 
-**Word files are not in version 1 (open question for Eitan).** Converting them means opening a customer's file in Word in the background: it needs Word, it is slow, and the file is opened without Word's Protected View.
+**Word files are not in version 1 (decided by Eitan).** Converting them means opening a customer's file in Word in the background: it needs Word, it is slow, and the file is opened without Word's Protected View.
 
 ### Logos
 
