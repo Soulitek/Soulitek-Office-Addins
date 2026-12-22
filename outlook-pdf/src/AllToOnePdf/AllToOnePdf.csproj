@@ -4,6 +4,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.CSharp" />
+    <EmbeddedResource Include="Ribbon.xml" LogicalName="Ribbon.xml" />
+    <EmbeddedResource Include="Button.png" LogicalName="Button.png" />
     <ProjectReference Include="..\PdfMaker\PdfMaker.csproj" />
     <InternalsVisibleTo Include="AllToOnePdf.Tests" />
   </ItemGroup>

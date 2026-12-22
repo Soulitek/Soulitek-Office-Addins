@@ -239,6 +239,7 @@ namespace AllToOnePdf
             CountPages();
             if (CreateButton.Enabled)
                 CreateButton.Select();
+            Refresh(); // Parts moved. Without this, pieces of the old picture can stay on the screen.
         }
 
         private void FitList(int rows) => list.Height = Pixels(64) * Math.Max(1, Math.Min(RowsInView, rows)) + 2;

@@ -34,6 +34,16 @@ namespace AllToOnePdf
 
         public Maker Maker { get; }
 
-        public void Dispose() => AppDomain.Unload(domain);
+        public void Dispose()
+        {
+            try
+            {
+                AppDomain.Unload(domain);
+            }
+            catch (CannotUnloadAppDomainException)
+            {
+                // It stays until Outlook closes. The PDF is already made, so there is nothing to tell the user.
+            }
+        }
     }
 }
