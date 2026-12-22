@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+    <ProjectReference Include="..\..\src\AllToOnePdf\AllToOnePdf.csproj" />
+    <ProjectReference Include="..\..\src\PdfMaker\PdfMaker.csproj" />
+    <None Include="samples\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

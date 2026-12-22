@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <ProjectReference Include="..\PdfMaker\PdfMaker.csproj" />
+    <InternalsVisibleTo Include="AllToOnePdf.Tests" />
+  </ItemGroup>
+</Project>

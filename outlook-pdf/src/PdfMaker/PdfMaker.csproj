@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Makes PdfMaker.dll.config, the settings of the closed area. -->
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Exactly this version. 6.5.0 and later is not MIT. -->
+    <PackageReference Include="PDFsharp" Version="[6.2.4]" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+    <InternalsVisibleTo Include="AllToOnePdf.Tests" />
+  </ItemGroup>
+</Project>
