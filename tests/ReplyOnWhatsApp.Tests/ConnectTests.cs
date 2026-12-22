@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Xml.Linq;
@@ -33,6 +34,31 @@ namespace ReplyOnWhatsApp.Tests
             Assert.True(Marshal.IsTypeVisibleFromCom(typeof(Connect)));
             Assert.Equal("DD2CCC8A-9DD5-459D-A3D3-43CF578321ED", typeof(Connect).GUID.ToString().ToUpperInvariant());
             Assert.Equal("ReplyOnWhatsApp.Connect", Marshal.GenerateProgIdForType(typeof(Connect)));
+        }
+
+        private readonly List<string> opened = new List<string>(), told = new List<string>();
+        private Connect AddIn() => new Connect { Open = opened.Add, Tell = told.Add };
+
+        [Fact]
+        public void A_click_opens_the_chat()
+        {
+            AddIn().OnReplyClick(new FakeControl { Context = new FakeMainWindow(new FakeMail()) });
+            Assert.Contains("972501234567", Assert.Single(opened));
+            Assert.Empty(told);
+        }
+
+        [Fact]
+        public void A_click_without_an_email_gives_a_message()
+        {
+            AddIn().OnReplyClick(new FakeControl { Context = new FakeMainWindow() });
+            Assert.Equal(new[] { "בחר מייל אחד שקיבלת" }, told);
+        }
+
+        [Fact]
+        public void An_unexpected_error_does_not_reach_Outlook()
+        {
+            AddIn().OnReplyClick(null);
+            Assert.Equal(new[] { "משהו השתבש, נסה שוב" }, told);
         }
     }
 }

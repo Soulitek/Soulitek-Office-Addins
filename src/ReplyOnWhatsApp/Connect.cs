@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -13,6 +14,10 @@ namespace ReplyOnWhatsApp
     [ClassInterface(ClassInterfaceType.AutoDispatch)]
     public class Connect : IDTExtensibility2, IRibbonExtensibility
     {
+        internal Action<string> Open = link => Process.Start(new ProcessStartInfo(link) { UseShellExecute = true });
+        internal Action<string> Tell = message => MessageBox.Show(message, "ענה בוואטסאפ", MessageBoxButtons.OK, MessageBoxIcon.None,
+            MessageBoxDefaultButton.Button1, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
+
         public void OnConnection(object application, int connectMode, object addInInstance, ref Array custom) { }
         public void OnDisconnection(int removeMode, ref Array custom) { }
         public void OnAddInsUpdate(ref Array custom) { }
@@ -30,16 +35,14 @@ namespace ReplyOnWhatsApp
                 return reader.ReadToEnd().Replace("{tab}", tab);
         }
 
-        /// <summary>The button. Trial version: asks for a number and opens a chat.</summary>
+        /// <summary>The button. Outlook finds this method by the name in Ribbon.xml.</summary>
         public void OnReplyClick(object control)
         {
             try
             {
-                var typed = Microsoft.VisualBasic.Interaction.InputBox("לאיזה מספר לפתוח צ'אט?", "ענה בוואטסאפ");
-                if (typed == "") return;
-                var number = PhoneNumbers.Parse(typed);
-                if (number == null) Tell("המספר לא תקין");
-                else Open(ChatLink.Build(number, "היי, זה ניסיון:", ChatLink.AppInstalled()));
+                MailData mail = SelectedMail.Read(((dynamic)control).Context);
+                var numbers = Path.Combine(Path.GetDirectoryName(typeof(Connect).Assembly.Location), "numbers.txt");
+                new ReplyAction(new NumberStore(numbers), Ask, Open, Tell, ChatLink.AppInstalled()).Run(mail);
             }
             catch (Exception)
             {
@@ -47,11 +50,12 @@ namespace ReplyOnWhatsApp
             }
         }
 
-        private static void Open(string link) =>
-            Process.Start(new ProcessStartInfo(link) { UseShellExecute = true });
-
-        private static void Tell(string message) =>
-            MessageBox.Show(message, "ענה בוואטסאפ", MessageBoxButtons.OK, MessageBoxIcon.None,
-                MessageBoxDefaultButton.Button1, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
+        private string Ask(IList<FoundNumber> found, string remembered)
+        {
+            Application.EnableVisualStyles();
+            // Without an owner, the window opens over the Outlook window that was clicked.
+            using (var window = new PickNumberForm(found, remembered, Open))
+                return window.ShowDialog() == DialogResult.OK ? window.Chosen : null;
+        }
     }
 }
