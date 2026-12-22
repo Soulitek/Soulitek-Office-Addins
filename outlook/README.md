@@ -26,7 +26,7 @@
 
 צריך אאוטלוק קלאסי ל-Windows. מתקינים פעם אחת, בלי הרשאות מנהל.
 
-1. מורידים את [ReplyOnWhatsApp-Setup.exe](https://github.com/Soulitek/Soulitek-Outlook-Addin/releases/latest/download/ReplyOnWhatsApp-Setup.exe).
+1. מורידים את [ReplyOnWhatsApp-Setup.exe](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/ReplyOnWhatsApp-Setup.exe).
 2. סוגרים את אאוטלוק.
 3. פותחים את הקובץ ולוחצים "התקן".
 4. פותחים את אאוטלוק. הכפתור נמצא בסוף הלשונית "בית".
