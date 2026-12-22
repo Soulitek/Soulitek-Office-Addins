@@ -5,6 +5,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using PdfMaker;
 using PdfSharp.Pdf.IO;
@@ -97,10 +98,15 @@ namespace AllToOnePdf.Tests
             Assert.Equal(new[] { "עמוד אחד. החתימה הדיגיטלית לא תעבור", "עמוד אחד. הערות וקבצים שבתוך ה-PDF לא יעברו" }, window.Rows.Select(row => row.Note.Text));
         }
 
+        [DllImport("user32.dll")]
+        private static extern bool SetProcessDPIAware();
+
         // Seven files: the list has a scroll bar, and the row is at its narrowest.
+        // Outlook draws in the text size of Windows, and so must this test. At 125% the text once grew and the window did not.
         [Fact]
         public void The_whole_warning_can_be_read()
         {
+            SetProcessDPIAware();
             var pdf = new SamplePdf { Catalog = "/AcroForm << /Fields [6 0 R] >> /Names << /EmbeddedFiles << /Names [(a.xml) 3 0 R] >> >>" };
             pdf.Page("one", "/Annots [6 0 R]");
             pdf.Add("<< /Type /Annot /Subtype /Widget /T (s) /FT /Sig /V << /Type /Sig >> /Rect [50 600 250 620] /AP << /N 7 0 R >> >>");

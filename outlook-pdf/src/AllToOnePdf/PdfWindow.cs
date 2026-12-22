@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using PdfMaker;
@@ -111,7 +112,21 @@ namespace AllToOnePdf
         }
 
         /// <summary>A number of pixels at the usual size, in the size that this screen uses.</summary>
-        private int Pixels(int number) => number * DeviceDpi / 96;
+        private static int Pixels(int number)
+        {
+            // Not DeviceDpi: inside Outlook it is always 96, while the text does grow with the setting of Windows.
+            const int dotsPerInch = 88;
+            using (var screen = Graphics.FromHwnd(IntPtr.Zero))
+            {
+                var handle = screen.GetHdc();
+                var dpi = GetDeviceCaps(handle, dotsPerInch);
+                screen.ReleaseHdc(handle);
+                return number * dpi / 96;
+            }
+        }
+
+        [DllImport("gdi32.dll")]
+        private static extern int GetDeviceCaps(IntPtr screen, int what);
 
         /// <summary>
         /// A name as it is, also when it is foreign and stands inside Hebrew text. Without the
