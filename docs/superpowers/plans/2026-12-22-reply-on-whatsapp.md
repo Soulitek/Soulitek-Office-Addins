@@ -14,9 +14,9 @@
 
 - Classic Outlook for Windows, 32-bit and 64-bit. Build as `AnyCPU`.
 - No network requests, no log. The only file written after installation is `numbers.txt`.
-- Nothing is ever sent. The only thing started is a `whatsapp://send` or `https://wa.me/` link built by `ChatLink.Build`.
+- Nothing is ever sent. The only things started are a `whatsapp://send` or `https://wa.me/` link built by `ChatLink.Build`, and `Credit.Url` when the user clicks it.
 - No NuGet packages in the add-in or the setup. Packages only for building and testing: the .NET Framework reference assemblies, `xunit`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`.
-- User-visible text is Hebrew, right to left. No "SouliTEK" in it.
+- User-visible text is Hebrew, right to left. The credit is exactly `נבנה באהבה על ידי Soulitek.co.il`, and its link is exactly `https://soulitek.co.il`.
 - No exception may leave a method that Outlook calls. Show `משהו השתבש, נסה שוב` instead.
 - **Tests never start Outlook, connect to it or read real email.** Only Eitan clicks the button in his Outlook.
 - **Install only from Eitan's own terminal or by a double-click.** Registry and `%LOCALAPPDATA%` changes made by the Claude app are visible only to that app, so Outlook would not see them.
@@ -38,11 +38,12 @@
 | `src/ReplyOnWhatsApp/PhoneNumbers.cs` | Finding, checking and displaying numbers |
 | `src/ReplyOnWhatsApp/MailText.cs` | The sender's own part of the email, and the first line |
 | `src/ReplyOnWhatsApp/ChatLink.cs` | Building the link |
+| `src/ReplyOnWhatsApp/Credit.cs` | The credit text and link, compiled into both projects |
 | `src/ReplyOnWhatsApp/NumberStore.cs` | Remembered numbers |
 | `src/ReplyOnWhatsApp/PickNumberForm.cs` | The small window |
 | `src/ReplyOnWhatsApp/SelectedMail.cs` | Reading the selected email from Outlook |
 | `src/ReplyOnWhatsApp/ReplyAction.cs` | What happens on a click |
-| `src/Setup/Installation.cs`, `Program.cs` | Install, update, remove |
+| `src/Setup/Installation.cs`, `SetupForm.cs`, `Program.cs` | Install, update, remove |
 | `tests/ReplyOnWhatsApp.Tests/` | One test file per source file |
 
 A number is always a string of digits with the country code and no `+`: `972501234567`.
@@ -65,7 +66,7 @@ Answers the two open questions before anything else is built: does Outlook load 
 **Fixed values:**
 - Class ID `{DD2CCC8A-9DD5-459D-A3D3-43CF578321ED}`, ProgID `ReplyOnWhatsApp.Connect`.
 - `Connect` declares the two Office interfaces itself, so no Office files are needed: `IDTExtensibility2` `{B65AD801-ABAF-11D0-BB8B-00A0C90F2744}` and `IRibbonExtensibility` `{000C0396-0000-0000-C000-000000000046}`. It needs `[ComVisible(true)]` and `ClassInterfaceType.AutoDispatch`, or the button's click is not found.
-- Ribbon: `Microsoft.Outlook.Explorer` gets a group on `TabMail`, `Microsoft.Outlook.Mail.Read` gets one on `TabReadMessage`. Any other window gets `null`. Large button, label `ענה בוואטסאפ`, `imageMso="ReviewNewComment"`.
+- Ribbon: `Microsoft.Outlook.Explorer` gets a group on `TabMail`, `Microsoft.Outlook.Mail.Read` gets one on `TabReadMessage`. Any other window gets `null`. Large button, label `ענה בוואטסאפ`, `imageMso="ReviewNewComment"`, `supertip` with the credit text.
 - Folder: `%LOCALAPPDATA%\ReplyOnWhatsApp`.
 - Registry, all under `HKEY_CURRENT_USER`: `Software\Microsoft\Office\Outlook\Addins\ReplyOnWhatsApp.Connect` (`FriendlyName`, `Description`, `LoadBehavior` = 3). `Software\Classes\ReplyOnWhatsApp.Connect\CLSID`. `InprocServer32` (`mscoree.dll`, `ThreadingModel` = `Both`, `Class`, `Assembly`, `RuntimeVersion` = `v4.0.30319`, `CodeBase`) under both `Software\Classes\CLSID\{...}` and `Software\Classes\WOW6432Node\CLSID\{...}`, the second for 32-bit Outlook.
 
@@ -148,16 +149,17 @@ A subject over 100 characters is cut and ends with `...`. The name is dropped wh
 
 ### Task 3: Remembered numbers and the window
 
-**Files:** Create `NumberStore.cs`, `PickNumberForm.cs`. Tests for both.
+**Files:** Create `NumberStore.cs`, `PickNumberForm.cs`, `Credit.cs`. Tests for the first two.
 
 **Interfaces:**
 - Consumes: `FoundNumber`, `PhoneNumbers.Parse`, `PhoneNumbers.Display`.
 - Produces: `NumberStore(string file)` with `string Get(string address)` (`null` when unknown) and `void Set(string address, string number)`.
-- Produces: `PickNumberForm(IList<FoundNumber> found, string remembered)` with `string Chosen` (`null` until a valid choice), internal controls `Choices` (radio buttons), `Typed`, `OpenButton`, `ErrorLabel`.
+- Produces: `Credit.Text`, `Credit.Url` (constants) and `static LinkLabel Credit.CreateLabel(Action<string> open)`; only `Soulitek.co.il` is the link part.
+- Produces: `PickNumberForm(IList<FoundNumber> found, string remembered, Action<string> open)` with `string Chosen` (`null` until a valid choice), internal controls `Choices` (radio buttons), `Typed`, `OpenButton`, `ErrorLabel`, `CreditLabel`.
 
 - [ ] **Step 1: Write the failing tests**
   - Store: set then get; address in another letter case is the same; the last set wins; a missing file gives `null`; a damaged line is skipped and the others still work; Hebrew in the folder path works. File format: one `address<TAB>number` per line, UTF-8.
-  - Window, without showing it: two found numbers give two choices with number and line, the first selected; the remembered number is selected when it is one of them; a remembered number that is not in the email appears in `Typed`, selected; no numbers and nothing remembered gives an empty, selected `Typed`; typing `12345` and pressing `OpenButton` leaves `Chosen` as `null` and shows `המספר לא תקין`; typing `050-1234567` gives `972501234567`; `RightToLeft` is on.
+  - Window, without showing it: two found numbers give two choices with number and line, the first selected; the remembered number is selected when it is one of them; a remembered number that is not in the email appears in `Typed`, selected; no numbers and nothing remembered gives an empty, selected `Typed`; typing `12345` and pressing `OpenButton` leaves `Chosen` as `null` and shows `המספר לא תקין`; typing `050-1234567` gives `972501234567`; `RightToLeft` is on; `CreditLabel` has the exact text, its link part is `Soulitek.co.il`, and clicking it calls `open` with `https://soulitek.co.il` and leaves the window open.
 - [ ] **Step 2:** Run `dotnet test`. Expected: the new tests FAIL.
 - [ ] **Step 3:** Implement. Texts as in the spec's window. Enter opens the chat, Esc cancels.
 - [ ] **Step 4:** Run `dotnet test`. Expected: PASS.
@@ -188,13 +190,13 @@ A subject over 100 characters is cut and ends with `...`. The name is dropped wh
 
 ### Task 5: Setup windows and instructions
 
-**Files:** Modify `Program.cs`, `Installation.cs`. Create `README.md` (Hebrew), `LICENSE` (MIT), `docs/manual-test.md`. Tests for the setup's decisions.
+**Files:** Modify `Program.cs`, `Installation.cs`. Create `SetupForm.cs`, `README.md` (Hebrew), `LICENSE` (MIT), `docs/manual-test.md`. Tests for the setup's decisions.
 
 **Interfaces, produces:** `static string SetupFlow.Next(bool outlookInstalled, bool outlookRunning, bool installed)`, one of `NoOutlook`, `CloseOutlook`, `OfferInstall`, `OfferUpdateOrRemove`.
 
 - [ ] **Step 1: Write the failing tests:** no classic Outlook gives `NoOutlook`; Outlook running gives `CloseOutlook`, installed or not; otherwise by `installed`. `/install` with Outlook running changes nothing and exits with 2. `Install` keeps an existing `numbers.txt`; `Remove` deletes it.
 - [ ] **Step 2:** Run `dotnet test`. Expected: the new tests FAIL.
-- [ ] **Step 3:** Implement. Texts: `לא נמצא אאוטלוק קלאסי במחשב הזה`, `סגור את אאוטלוק ונסה שוב`, `להתקין את הכפתור "ענה בוואטסאפ"?`, `הכפתור כבר מותקן. לעדכן או להסיר?`, `ההסרה תמחק גם את המספרים שנשמרו`, `הותקן. פתח את אאוטלוק וחפש את הכפתור בלשונית "בית"`. Classic Outlook is found through `App Paths\OUTLOOK.EXE` in the registry; a running one is the process `OUTLOOK`.
+- [ ] **Step 3:** Implement. `SetupForm` is one window for all four states, with `Credit.CreateLabel` at the bottom. Texts: `לא נמצא אאוטלוק קלאסי במחשב הזה`, `סגור את אאוטלוק ונסה שוב`, `להתקין את הכפתור "ענה בוואטסאפ"?`, `הכפתור כבר מותקן. לעדכן או להסיר?`, `ההסרה תמחק גם את המספרים שנשמרו`, `הותקן. פתח את אאוטלוק וחפש את הכפתור בלשונית "בית"`. Classic Outlook is found through `App Paths\OUTLOOK.EXE` in the registry; a running one is the process `OUTLOOK`.
 - [ ] **Step 4:** Run `dotnet test`. Expected: PASS.
 - [ ] **Step 5:** README: what it does, installing, removing, privacy, limits, the IT command. Commit.
 - [ ] **Step 6: Eitan runs `docs/manual-test.md`** in his Outlook: update over the trial version; an email with one number, with two, with none; a reply with a quoted signature; an open email window; two emails selected; a sent email; remove, and the button is gone after Outlook restarts.
@@ -202,5 +204,5 @@ A subject over 100 characters is cut and ends with `...`. The name is dropped wh
 ## Final checks
 
 - [ ] `dotnet test`: 0 failed.
-- [ ] No match in `src/` for `HttpClient`, `WebClient`, `WebRequest`, `Socket`, `SouliTEK`. `Process.Start` appears once in the add-in.
+- [ ] No match in `src/` for `HttpClient`, `WebClient`, `WebRequest`, `Socket`. `Process.Start` appears once in the add-in. `soulitek` appears only in `Credit.cs` and as the tooltip in `Ribbon.xml`.
 - [ ] One fresh review of the whole branch.

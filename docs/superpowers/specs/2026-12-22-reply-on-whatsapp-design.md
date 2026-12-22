@@ -33,6 +33,7 @@ When there is no single clear number, a small window opens (Hebrew, right to lef
 |  ( ) 052-7654321   יוסי מהמחסן             |
 |  ( ) מספר אחר: [______________]            |
 |                     [פתח צ'אט]  [ביטול]    |
+|  נבנה באהבה על ידי Soulitek.co.il          |
 +--------------------------------------------+
 ```
 
@@ -49,6 +50,7 @@ When there is no single clear number, a small window opens (Hebrew, right to lef
   - Without the name when the sender looks like a company or an address **(call)**: `היי, לגבי המייל "הצעת מחיר":`
   - `RE:`, `FW:`, `השב:` and `הועבר:` are removed from the subject. Without a subject: `היי דנה, לגבי המייל שלך:`
 - **No WhatsApp on the computer:** the chat opens in the browser through `wa.me`.
+- **Credit (added by Eitan on 2026-12-22):** `נבנה באהבה על ידי Soulitek.co.il`, where `Soulitek.co.il` is a link to `https://soulitek.co.il`. It is at the bottom of the small window and in the setup window. The button's tooltip shows the same text without a link, because Office tooltips cannot hold one.
 - **An email you sent, or not exactly one email selected (call):** a short message, `בחר מייל אחד שקיבלת`.
 
 ## Installation
@@ -62,8 +64,8 @@ For IT: `/install` and `/remove` work without windows **(call)**. From an RMM to
 - The add-in makes no network requests and keeps no log.
 - Typed and picked numbers are kept in one text file on the computer. Removing the add-in deletes it.
 - With the WhatsApp app, the link goes straight to the app. In the browser, the number and the first line pass through WhatsApp's site.
-- Only a link that the add-in built itself, from checked digits, is ever opened. Links from the email are not opened.
-- The name SouliTEK does not appear in Outlook or in the setup window. It appears only as credit in the license and the README, as in the Word add-in.
+- Only two kinds of link are ever opened: the chat link that the add-in built itself from checked digits, and the credit link when the user clicks it. Links from the email are not opened.
+- The credit is only a link. The add-in does not contact the site and works the same without it.
 
 ## Limits
 
