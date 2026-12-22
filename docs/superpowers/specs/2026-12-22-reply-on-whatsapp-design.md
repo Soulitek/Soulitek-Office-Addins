@@ -43,14 +43,15 @@ When there is no single clear number, a small window opens (Hebrew, right to lef
 - **One number in the email:** the chat opens at once.
 - **Several numbers:** the window opens. Each number shows the line it was found in **(call)**, so the user can tell whose it is.
 - **No number:** the window opens and asks for one.
-- **Remembering:** a number that was picked or typed is remembered for that sender's address. Next time it is already selected in the window **(call)**. The window still opens, so a wrong number can be seen and fixed.
+- **Remembering:** a number that was picked or typed is remembered for that sender's address. Next time it is already selected in the window when the email has that number or no number, and only filled in when the email has other numbers, because one address can serve several people **(call)**. The window still opens, so a wrong number can be seen and fixed.
 - **Where it looks:** only in the part the sender wrote, not in the earlier emails quoted below it.
-- **Which numbers:** Israeli mobiles (05X) in any common writing, numbers in a `wa.me` link, and foreign numbers that start with `+`. Israeli landlines are skipped, but can be typed.
+- **Which numbers:** Israeli mobiles (05X) in any common writing, but not dates, bank accounts and ID numbers that look alike, numbers in a `wa.me` link, and foreign numbers that start with `+`. Israeli landlines are skipped, but can be typed.
 - **First line:** `היי דנה, לגבי המייל "הצעת מחיר":`
   - Without the name when the sender looks like a company or an address **(call)**: `היי, לגבי המייל "הצעת מחיר":`
   - `RE:`, `FW:`, `השב:` and `הועבר:` are removed from the subject. Without a subject: `היי דנה, לגבי המייל שלך:`
 - **No WhatsApp on the computer:** the chat opens in the browser through `wa.me`.
 - **Credit (added by Eitan on 2026-12-22):** `נבנה באהבה על ידי Soulitek.co.il`, where `Soulitek.co.il` is a link to `https://soulitek.co.il`. It is at the bottom of the small window and in the setup window. The button's tooltip shows the same text without a link, because Office tooltips cannot hold one.
+- **A closed conversation in the list:** its newest received email in that folder **(call)**.
 - **An email you sent, or not exactly one email selected (call):** a short message, `בחר מייל אחד שקיבלת`.
 
 ## Installation

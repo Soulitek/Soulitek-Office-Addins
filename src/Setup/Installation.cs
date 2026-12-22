@@ -57,10 +57,11 @@ namespace ReplyOnWhatsApp.Setup
 
         public void Remove()
         {
+            // First: a file in use stops the removal while the button still counts as installed, so it can be done again.
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
             addins.DeleteSubKeyTree(Name, false);
             classes.DeleteSubKeyTree(Name, false);
             foreach (var classId in ClassIds) classes.DeleteSubKeyTree(classId, false);
-            if (Directory.Exists(folder)) Directory.Delete(folder, true);
         }
 
         private static void Write(RegistryKey parent, string path, params (string Name, object Value)[] values)

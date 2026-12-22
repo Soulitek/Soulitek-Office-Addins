@@ -7,6 +7,8 @@ namespace ReplyOnWhatsApp
     internal static class MailText
     {
         private const int SubjectLength = 100;
+        // The click runs inside Outlook, so a huge or strange email must not freeze it.
+        private const int BodyLength = 100000, QuoteSentenceLength = 1000;
 
         private static readonly string[] Titles =
         {
@@ -17,14 +19,16 @@ namespace ReplyOnWhatsApp
         // A sender with one of these words is a business or a mailbox, not a person.
         private static readonly string[] NotAPerson =
         {
-            @"בע""מ", "משרד", "חברת", "קבוצת", "צוות", "שירות", "תמיכה",
-            "Ltd", "Ltd.", "Inc", "Inc.", "Team", "Support", "Service", "Info", "Office", "Sales", "noreply", "no-reply"
+            @"בע""מ", "משרד", "חברת", "קבוצת", "צוות", "שירות", "תמיכה", "הנהלת", "מזכירות", "מחלקת", "לשכת",
+            "בנק", "ביטוח", "עיריית", "קופת",
+            "Ltd", "Ltd.", "Inc", "Inc.", "Team", "Support", "Service", "Info", "Office", "Sales", "Dept", "Dept.",
+            "Department", "Accounting", "Billing", "Bank", "noreply", "no-reply", "Reply"
         };
 
         /// <summary>What the sender wrote, without the earlier emails quoted below it.</summary>
         public static string NewestPart(string body)
         {
-            body = body ?? "";
+            body = PlainText.Cut(body ?? "", BodyLength);
             var lines = Regex.Matches(body, @"[^\r\n]+").Cast<Match>().ToArray();
             var clean = lines.Select(line => PlainText.WithoutDirectionMarks(line.Value).Trim(' ', '\t', '\u00A0', '*')).ToArray();
             for (var i = 0; i < clean.Length; i++)
@@ -44,20 +48,27 @@ namespace ReplyOnWhatsApp
 
         private static bool StartsQuote(string[] lines, int i)
         {
+            if (lines[i].StartsWith(">", StringComparison.Ordinal)) return true;
             if (Regex.IsMatch(lines[i], @"^-{3,}\s*(Original Message|הודעה מקורית|Forwarded message)\s*-{3,}$", RegexOptions.IgnoreCase))
                 return true;
-            if (Regex.IsMatch(lines[i], @"^(From|מאת)\s*:", RegexOptions.IgnoreCase))
-                return lines.Skip(i + 1).Take(3).Any(next =>
-                    Regex.IsMatch(next, @"^(Sent|Date|To|נשלח|תאריך|אל)\s*:", RegexOptions.IgnoreCase));
-            if (IsQuoteSentence(lines[i])) return true;
-            // Gmail and iPhone write one sentence, which is often broken over two lines.
-            return i + 1 < lines.Length && !IsQuoteSentence(lines[i + 1]) && IsQuoteSentence(lines[i] + " " + lines[i + 1]);
+            if (Regex.IsMatch(lines[i], @"^(From|מאת|От)\s*:", RegexOptions.IgnoreCase))
+                return Enumerable.Range(i + 1, 3).Any(next => next < lines.Length &&
+                    Regex.IsMatch(lines[next], @"^(Sent|Date|To|נשלח|תאריך|אל|Отправлено|Дата|Кому)\s*:", RegexOptions.IgnoreCase));
+            // Gmail and iPhone write one sentence, which is often broken over two or three lines.
+            // When the sentence is complete without line i, line i still belongs to the sender.
+            return IsQuoteSentence(lines, i, 1)
+                || (IsQuoteSentence(lines, i, 2) && !IsQuoteSentence(lines, i + 1, 1))
+                || (IsQuoteSentence(lines, i, 3) && !IsQuoteSentence(lines, i + 1, 2) && !IsQuoteSentence(lines, i + 2, 1));
         }
 
-        private static bool IsQuoteSentence(string line) =>
-            Regex.IsMatch(line, "^On .+ wrote:$")
-            || Regex.IsMatch(line, @"^בתאריך .+(מאת .+|כתב|כתבה|כתב/ה)\s*:$")
-            || Regex.IsMatch(line, @"^ב-?[0-9].+(כתב|כתבה|כתב/ה)\s*:$");
+        private static bool IsQuoteSentence(string[] lines, int first, int count)
+        {
+            if (first + count > lines.Length) return false;
+            var sentence = string.Join(" ", lines, first, count);
+            return sentence.Length <= QuoteSentenceLength
+                && (Regex.IsMatch(sentence, @"^(?:-{2,}\s*)?On .+ wrote(?::|\s*-{2,})$")
+                    || Regex.IsMatch(sentence, @"^ב(?:תאריך |-?יום |-?[0-9]).+(?:מאת .+|כתב|כתבה|כתב/ה)\s*:$"));
+        }
 
         private static string FirstName(string senderName)
         {

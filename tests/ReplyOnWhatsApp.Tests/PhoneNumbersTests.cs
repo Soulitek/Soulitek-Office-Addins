@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Xunit;
 
@@ -12,6 +13,12 @@ namespace ReplyOnWhatsApp.Tests
         [InlineData("00972501234567", "972501234567")]
         [InlineData("+972 (0)50-1234567", "972501234567")]
         [InlineData("972501234567", "972501234567")]
+        [InlineData("972 0501234567", "972501234567")]
+        [InlineData("077-1234567", "972771234567")]
+        [InlineData("050-123456", null)]
+        [InlineData("050-12345678", null)]
+        [InlineData("03-12345678", null)]
+        [InlineData("+972 50 123456", null)]
         [InlineData("12345", null)]
         [InlineData("דנה", null)]
         [InlineData("050-1234567 דנה", null)]
@@ -56,10 +63,28 @@ namespace ReplyOnWhatsApp.Tests
         [InlineData("077-1234567")]
         [InlineData("חשבונית 90501234567")]
         [InlineData("05012345678")]
+        [InlineData("חשבון 12-050-1234567")]
+        [InlineData("1-800-050-123-4567")]
+        [InlineData("1234567-050 7654321-052")]
+        [InlineData("ת.ז. 054321987 1.1.2026")]
+        [InlineData("https://x.co.il/r?c=a0501234567")]
+        [InlineData("https://x.co.il/r?c=0501234567b")]
         [InlineData("050-12345\n67")]
         [InlineData("")]
         [InlineData(null)]
         public void Finds_nothing_in(string text) => Assert.Empty(Numbers(text));
+
+        [Fact]
+        public void Dates_are_not_numbers()
+        {
+            for (var day = new DateTime(2026, 1, 1); day.Year == 2026; day = day.AddDays(1))
+                foreach (var text in new[]
+                {
+                    $"{day:dd.MM.yyyy} 14:00", $"{day:dd.MM.yyyy} - 14:00", $"{day:dd-MM-yyyy} 15:00", $"{day:dd.MM.yy} 10:30-11:30",
+                    $"{day:dd.MM.yyyy} - {day.AddDays(3):dd.MM.yyyy}", $"{day:dd.MM.yyyy}-{day.AddDays(3):dd.MM.yyyy}", $"{day:yyyy-MM-dd} 14:00"
+                })
+                    Assert.True(Numbers(text).Length == 0, text);
+        }
 
         [Fact]
         public void Finds_each_number_once_with_its_line()

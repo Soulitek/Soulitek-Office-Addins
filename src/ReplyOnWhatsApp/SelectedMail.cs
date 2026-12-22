@@ -13,18 +13,17 @@ namespace ReplyOnWhatsApp
     /// <summary>Reads the email the user is looking at. Outlook's objects are used through dynamic, so no Office files are needed.</summary>
     internal static class SelectedMail
     {
-        private const int MailWindow = 35, Mail = 43;
+        // Outlook's own values: olInspector, olMail, olConversationHeaders.
+        private const int MailWindow = 35, Mail = 43, ConversationHeaders = 1;
 
         /// <summary>The email in this Outlook window, or null when there is not exactly one received email.</summary>
         public static MailData Read(dynamic window)
         {
             dynamic item = ItemIn(window);
-            if (item == null || (int)item.Class != Mail || !(bool)item.Sent) return null;
-            string address = AddressOf(item);
-            if (IsOwn(item, address)) return null;
+            if (item == null || !IsReceived(item)) return null;
             return new MailData
             {
-                SenderName = item.SenderName, SenderAddress = address, Subject = item.Subject, Body = BodyOf(item)
+                SenderName = item.SenderName, SenderAddress = AddressOf(item), Subject = item.Subject, Body = BodyOf(item)
             };
         }
 
@@ -34,7 +33,11 @@ namespace ReplyOnWhatsApp
             try
             {
                 dynamic selection = window.Selection;
-                return (int)selection.Count == 1 ? selection.Item(1) : null;
+                var count = (int)selection.Count;
+                if (count > 0) return count == 1 ? selection.Item(1) : null;
+                // A closed conversation in the list counts as nothing selected.
+                dynamic conversations = selection.GetSelection(ConversationHeaders);
+                return (int)conversations.Count == 1 ? NewestReceived(conversations.Item(1).GetItems()) : null;
             }
             catch (Exception)
             {
@@ -42,6 +45,20 @@ namespace ReplyOnWhatsApp
                 return null;
             }
         }
+
+        private static object NewestReceived(dynamic items)
+        {
+            dynamic newest = null;
+            for (var i = 1; i <= (int)items.Count; i++)
+            {
+                dynamic item = items.Item(i);
+                if (IsReceived(item) && (newest == null || (DateTime)item.ReceivedTime > (DateTime)newest.ReceivedTime)) newest = item;
+            }
+            return newest;
+        }
+
+        private static bool IsReceived(dynamic item) =>
+            (int)item.Class == Mail && (bool)item.Sent && !IsOwn(item, AddressOf(item));
 
         private static string AddressOf(dynamic item)
         {

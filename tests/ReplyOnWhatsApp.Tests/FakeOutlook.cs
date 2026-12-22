@@ -14,6 +14,20 @@ namespace ReplyOnWhatsApp.Tests
         public object Item(int index) => items[index - 1];
     }
 
+    public class FakeSelection : FakeList
+    {
+        public FakeList Conversations = new FakeList();
+        public FakeSelection(params object[] items) : base(items) { }
+        public FakeList GetSelection(int contents) => contents == 1 ? Conversations : new FakeList();
+    }
+
+    public class FakeConversation
+    {
+        private readonly FakeList items;
+        public FakeConversation(params object[] items) => this.items = new FakeList(items);
+        public FakeList GetItems() => items;
+    }
+
     public class FakeAccount { public string SmtpAddress; }
 
     public class FakeSession { public FakeList Accounts = new FakeList(new FakeAccount { SmtpAddress = "Eitan@x.co.il" }, new FakeAccount { SmtpAddress = "second@x.co.il" }); }
@@ -30,6 +44,7 @@ namespace ReplyOnWhatsApp.Tests
     {
         public int Class = 43;
         public bool Sent = true;
+        public DateTime ReceivedTime = new DateTime(2026, 12, 22);
         public string SenderName = "דנה כהן";
         public string SenderEmailType = "SMTP";
         public string SenderEmailAddress = "dana@x.co.il";
@@ -45,9 +60,15 @@ namespace ReplyOnWhatsApp.Tests
     {
         public int Class = 34;
         public bool NoSelection;
-        private readonly FakeList selected;
-        public FakeMainWindow(params object[] selected) => this.selected = new FakeList(selected);
-        public FakeList Selection => NoSelection ? throw new InvalidOperationException("no list in this view") : selected;
+        private readonly FakeSelection selected;
+        public FakeMainWindow(params object[] selected) => this.selected = new FakeSelection(selected);
+        public static FakeMainWindow WithConversations(params object[] conversations)
+        {
+            var window = new FakeMainWindow();
+            window.selected.Conversations = new FakeList(conversations);
+            return window;
+        }
+        public FakeSelection Selection => NoSelection ? throw new InvalidOperationException("no list in this view") : selected;
     }
 
     public class FakeMailWindow

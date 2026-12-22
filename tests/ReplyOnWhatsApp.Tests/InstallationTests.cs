@@ -98,6 +98,18 @@ namespace ReplyOnWhatsApp.Tests
         }
 
         [Fact]
+        public void A_removal_that_failed_can_be_done_again()
+        {
+            New().Install(AddIn());
+            using (new FileStream(Path.Combine(folder, "numbers.txt"), FileMode.Create, FileAccess.Write, FileShare.None))
+                Assert.ThrowsAny<IOException>(() => New().Remove());
+            Assert.True(New().IsInstalled);
+            New().Remove();
+            Assert.False(Directory.Exists(folder));
+            Assert.False(New().IsInstalled);
+        }
+
+        [Fact]
         public void The_setup_file_carries_the_add_in() => Assert.Equal(AddIn(), Program.CarriedAddIn());
 
         [Fact]

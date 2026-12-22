@@ -20,9 +20,13 @@ namespace ReplyOnWhatsApp
         // What people put between digits: spaces, dots, brackets and all kinds of dashes. Never a new line.
         private const string Gap = @"[ \t\u00A0.()\-\u2010-\u2015\u05BE]{0,3}";
 
+        // A wrong number opens a chat with a stranger, so a mobile is found only when it looks like one:
+        // 05X is written together, unlike in a date (05.01.2026 14:00). So are the last two digits, unlike in an ID number
+        // with another number after it. A digit and a dash before it is a bank account (12-050-1234567), and an English
+        // letter next to it is a code in a link.
         private static readonly Regex Pattern = new Regex(
             @"wa\.me/\+?(?<link>[1-9][0-9]{7,14})(?![0-9])" +
-            $@"|(?<![0-9+])(?:(?:\+|00)?972{Gap}(?:\(0\){Gap})?0?|0)(?<mobile>5(?:{Gap}[0-9]){{8}})(?![0-9])" +
+            $@"|(?<![0-9+A-Z]|[0-9]-)(?:(?:\+|00)?972{Gap}(?:\(0\){Gap})?0?|0)(?<mobile>5[0-9](?:{Gap}[0-9]){{5}}{Gap}[0-9][0-9])(?![0-9A-Z])" +
             $@"|(?<![0-9])\+(?!972)(?<foreign>[1-9](?:{Gap}[0-9]){{7,14}})(?![0-9])",
             RegexOptions.IgnoreCase);
 
@@ -43,8 +47,9 @@ namespace ReplyOnWhatsApp
             // (0) is a hint for local callers and is not part of an international number.
             var number = Regex.Replace(typed.Replace("(0)", ""), @"[()\-.\s]", "");
 
-            if (Regex.IsMatch(number, "^0[1-9][0-9]{7,8}$")) return "972" + number.Substring(1);
-            var international = Regex.Match(number, @"^(?:\+|00|(?=972))([1-9][0-9]{7,14})$");
+            var israeli = Regex.Match(number, @"^(?:(?:\+|00)?9720?|0)([57][0-9]{8}|[2-489][0-9]{7})$");
+            if (israeli.Success) return "972" + israeli.Groups[1].Value;
+            var international = Regex.Match(number, @"^(?:\+|00)(?!972)([1-9][0-9]{7,14})$");
             return international.Success ? international.Groups[1].Value : null;
         }
 

@@ -9,6 +9,7 @@ namespace ReplyOnWhatsApp
     /// <summary>Opens when the email has no single clear number.</summary>
     internal class PickNumberForm : Form
     {
+        internal readonly Label Question = new Label { AutoSize = true, Margin = new Padding(3, 0, 3, 8) };
         internal readonly List<RadioButton> Choices = new List<RadioButton>();
         internal readonly RadioButton Other = new RadioButton { Text = "מספר אחר:", AutoSize = true, Anchor = AnchorStyles.Left };
         internal readonly TextBox Typed = new TextBox { Width = 170, RightToLeft = RightToLeft.No, Anchor = AnchorStyles.Left };
@@ -32,9 +33,11 @@ namespace ReplyOnWhatsApp
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             Padding = new Padding(12);
 
-            var question = found.Count == 0 ? "לא נמצא נייד במייל. לאיזה מספר לפתוח צ'אט?" : "לאיזה מספר לפתוח צ'אט?";
+            Question.Text = found.Count > 0 ? "לאיזה מספר לפתוח צ'אט?"
+                : remembered == null ? "לא נמצא נייד במייל. לאיזה מספר לפתוח צ'אט?"
+                : "לא נמצא נייד במייל. זה המספר מהפעם הקודמת:";
             var rows = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Dock = DockStyle.Fill };
-            AddRow(rows, new Label { Text = question, AutoSize = true, Margin = new Padding(3, 0, 3, 8) });
+            AddRow(rows, Question);
             foreach (var number in found)
             {
                 // The marks keep a + on the left side of the number, and the number first also when the line is in English.
@@ -69,14 +72,12 @@ namespace ReplyOnWhatsApp
             Typed.TextChanged += (sender, args) => Other.Checked = true;
 
             var selected = Choices.FirstOrDefault(choice => (string)choice.Tag == remembered);
-            if (selected == null && remembered == null) selected = Choices.FirstOrDefault();
-            if (selected != null) selected.Checked = true;
-            else
-            {
-                Other.Checked = true;
-                if (remembered != null) Typed.Text = PhoneNumbers.Display(remembered);
-                ActiveControl = Typed;
-            }
+            if (selected == null && remembered != null) Typed.Text = PhoneNumbers.Display(remembered);
+            // One address can serve several people, so a number from this email comes before the remembered one.
+            selected = selected ?? Choices.FirstOrDefault() ?? Other;
+            selected.Checked = true;
+            // A radio button is selected when it gets the focus, so the focus must start at the right one.
+            ActiveControl = selected == Other ? (Control)Typed : selected;
         }
 
         private void Choose()

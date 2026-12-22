@@ -45,11 +45,21 @@ namespace ReplyOnWhatsApp.Tests
         }
 
         [Fact]
-        public void Remembered_number_that_is_not_in_the_email_is_filled_in()
+        public void Remembered_number_that_is_not_in_the_email_is_filled_in_but_not_selected()
         {
             var form = Form("972541111111", Dana, Yossi);
-            Assert.True(form.Other.Checked);
             Assert.Equal("054-1111111", form.Typed.Text);
+            Assert.False(form.Other.Checked);
+            Click(form.OpenButton);
+            Assert.Equal(Dana.Number, form.Chosen);
+        }
+
+        [Fact]
+        public void Remembered_number_is_selected_when_the_email_has_none()
+        {
+            var form = Form("972541111111");
+            Assert.Contains("זה המספר מהפעם הקודמת", form.Question.Text);
+            Assert.True(form.Other.Checked);
             Click(form.OpenButton);
             Assert.Equal("972541111111", form.Chosen);
         }
