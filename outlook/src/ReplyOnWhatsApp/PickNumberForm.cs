@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace ReplyOnWhatsApp
 {
-    /// <summary>Opens when the email has no single clear number.</summary>
+    /// <summary>Opens when the email or the meeting has no single clear number.</summary>
     internal class PickNumberForm : Form
     {
         internal readonly Label Question = new Label { AutoSize = true, Margin = new Padding(3, 0, 3, 8) };
@@ -20,9 +20,12 @@ namespace ReplyOnWhatsApp
         /// <summary>The number to open, or null when the user cancelled.</summary>
         public string Chosen { get; private set; }
 
-        public PickNumberForm(IList<FoundNumber> found, string remembered, Action<string> open)
+        /// <param name="place">Where the numbers were searched, for the question.</param>
+        /// <param name="rememberedFirst">Select the remembered number also when it is not one of the found ones.</param>
+        public PickNumberForm(IList<FoundNumber> found, string remembered, Action<string> open,
+            string title = "ענה בוואטסאפ", string place = "במייל", bool rememberedFirst = false)
         {
-            Text = "ענה בוואטסאפ";
+            Text = title;
             Font = new Font("Segoe UI", 10);
             RightToLeft = RightToLeft.Yes;
             RightToLeftLayout = true;
@@ -34,8 +37,8 @@ namespace ReplyOnWhatsApp
             Padding = new Padding(12);
 
             Question.Text = found.Count > 0 ? "לאיזה מספר לפתוח צ'אט?"
-                : remembered == null ? "לא נמצא נייד במייל. לאיזה מספר לפתוח צ'אט?"
-                : "לא נמצא נייד במייל. זה המספר מהפעם הקודמת:";
+                : remembered == null ? $"לא נמצא נייד {place}. לאיזה מספר לפתוח צ'אט?"
+                : $"לא נמצא נייד {place}. זה המספר מהפעם הקודמת:";
             var rows = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Dock = DockStyle.Fill };
             AddRow(rows, Question);
             foreach (var number in found)
@@ -73,7 +76,8 @@ namespace ReplyOnWhatsApp
 
             var selected = Choices.FirstOrDefault(choice => (string)choice.Tag == remembered);
             if (selected == null && remembered != null) Typed.Text = PhoneNumbers.Display(remembered);
-            // One address can serve several people, so a number from this email comes before the remembered one.
+            // In an email, one address can serve several people, so a number from this email comes before the remembered one.
+            if (selected == null && remembered != null && rememberedFirst) selected = Other;
             selected = selected ?? Choices.FirstOrDefault() ?? Other;
             selected.Checked = true;
             // A radio button is selected when it gets the focus, so the focus must start at the right one.
