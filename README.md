@@ -7,6 +7,7 @@
 | [בדיקה לפני שליחה](word/README.md) | Word | מראה מה נשאר במסמך לפני ששולחים אותו: הערות, שינויים, טקסט שלא מולא ושם המחבר | [הורדה](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/CheckBeforeSending-Setup.exe) |
 | [ענה בוואטסאפ](outlook/README.md) | Outlook קלאסי | פותח צ'אט בוואטסאפ עם מי ששלח את המייל | [הורדה](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/ReplyOnWhatsApp-Setup.exe) |
 | [תזכורת לפגישה](outlook/docs/meeting-reminder.md) | Outlook קלאסי | פותח צ'אט בוואטסאפ עם תזכורת מוכנה לפגישה מהיומן | [הורדה](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/RemindOnWhatsApp-Setup.exe) |
+| [הכול ל-PDF אחד](outlook-pdf/README.md) | Outlook קלאסי | מחבר את התמונות וקובצי ה-PDF של מייל לקובץ PDF אחד | [הורדה](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/AllToOnePdf-Setup.exe) |
 
 לחיצה על שם התוסף פותחת הסבר קצר עם תמונה.
 
