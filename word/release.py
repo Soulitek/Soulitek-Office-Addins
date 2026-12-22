@@ -1,6 +1,7 @@
 """Makes the file to give to people: dist/CheckBeforeSending.dotm. Needs Windows with Word.
 
 Usage: python release.py
+Then:  dotnet build -c Release setup -o dist    makes dist/CheckBeforeSending-Setup.exe, which carries that file
 
 Word opens the built file and saves it once, so that it also holds compiled code. A macro file with source but
 without compiled code looks like a known way to hide harmful code, and security products can block it.
