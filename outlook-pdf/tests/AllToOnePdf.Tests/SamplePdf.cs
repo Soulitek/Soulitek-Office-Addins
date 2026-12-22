@@ -75,6 +75,29 @@ namespace AllToOnePdf.Tests
             File.WriteAllBytes(path, Bytes.GetBytes(file.ToString()));
         }
 
+        /// <summary>A small file that PDFsharp never finishes reading: "the table before this one" is the table itself.</summary>
+        public static void SaveNeverEnding(string path)
+        {
+            new SamplePdf().Page("one").Save(path);
+            var file = Bytes.GetString(File.ReadAllBytes(path));
+            var table = file.Substring(file.LastIndexOf("startxref", System.StringComparison.Ordinal)).Split('\n')[1];
+            File.WriteAllBytes(path, Bytes.GetBytes(file.Replace("/Root 1 0 R", "/Root 1 0 R /Prev " + table)));
+        }
+
+        /// <summary>A form that was filled later: what was typed is added after the end of the first version. Returns where that starts.</summary>
+        public static int SaveFilledLater(string path)
+        {
+            Form("one", "/FT /Tx", null).Save(path);
+            var first = Bytes.GetString(File.ReadAllBytes(path));
+            var field = "6 0 obj\n<< /Type /Annot /P 4 0 R /Rect [50 600 250 620] /Subtype /Widget /T (name) /FT /Tx /V (Dana) /AP << /N 7 0 R >> >>\nendobj\n";
+            var look = "7 0 obj\n" + Look("Dana") + "\nendobj\n";
+            var table = first.Length + field.Length + look.Length;
+            File.WriteAllBytes(path, Bytes.GetBytes(first + field + look
+                + "xref\n6 2\n" + first.Length.ToString("D10", CultureInfo.InvariantCulture) + " 00000 n \n" + (first.Length + field.Length).ToString("D10", CultureInfo.InvariantCulture) + " 00000 n \n"
+                + "trailer\n<< /Size 8 /Root 1 0 R /Prev " + first.LastIndexOf("xref\n0", System.StringComparison.Ordinal) + " >>\nstartxref\n" + table + "\n%%EOF\n"));
+            return first.Length;
+        }
+
         /// <summary>The drawing commands of one page, with those of the pieces that are placed on it.</summary>
         public static string Drawing(PdfSharp.Pdf.PdfPage page)
         {

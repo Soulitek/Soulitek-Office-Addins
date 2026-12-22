@@ -71,13 +71,15 @@ A picture starts without a tick, and says "כנראה לוגו", only when both 
 
 | Case | What happens |
 |---|---|
-| Damaged file | Under "לא ייכנסו ל-PDF": `הקובץ פגום` |
+| Damaged file, also one that was cut inside its last update | Under "לא ייכנסו ל-PDF": `הקובץ פגום או לא נפתח` |
 | iPhone photo that Windows cannot open | `המחשב הזה לא מצליח לפתוח תמונת אייפון (HEIC). אפשר לבקש מהלקוח JPG` |
 | PDF that asks for a password to open | `מוגן בסיסמה` |
-| Filled form whose text cannot be copied | `טופס שאי אפשר לאחד` |
+| Filled form whose text cannot be copied, or a mark (typed text, drawn signature, stamp) that only Adobe Reader can draw | `טופס או סימון שאי אפשר לאחד` |
+| PDF with hidden layers: joining would show them | `קובץ PDF עם שכבות מוסתרות` |
+| A file that is never finished | Closing the window twice stops the work at once |
 | A file fails only while the PDF is made | No PDF is created. The file moves to "לא ייכנסו ל-PDF" and the user decides whether to press again |
 | Files were left out | At the end the window stays open: `ה-PDF נוצר, אבל 2 קבצים לא נכנסו:` with their names. A picture whose tick the user removed is not counted |
-| No photo and no PDF in the email | `במייל הזה אין תמונות או קובצי PDF` |
+| No photo and no PDF in the email | `במייל הזה אין תמונות (JPG, PNG, HEIC) או קובצי PDF` |
 | No email, or several, selected | `בחר מייל אחד` |
 | The PDF cannot be saved | `אי אפשר לשמור את הקובץ` and the reason. The window stays open |
 

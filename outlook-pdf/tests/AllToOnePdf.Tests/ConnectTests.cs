@@ -78,6 +78,24 @@ namespace AllToOnePdf.Tests
             NoCopiesAreLeft();
         }
 
+        // Closing the area stops the work in the middle, and then the copy can be deleted.
+        [Fact]
+        public void A_file_that_is_never_finished_is_let_go_when_the_window_closes()
+        {
+            var endless = Path.Combine(folder, "endless");
+            SamplePdf.SaveNeverEnding(endless);
+            var ended = new System.Threading.ManualResetEvent(false);
+            Click(new FakeMainWindow(MailWith(new FakeAttachment("a.pdf", endless))), window =>
+            {
+                window.InBackground = work => new System.Threading.Thread(() => { work(); ended.Set(); }) { IsBackground = true }.Start();
+                window.Start();
+                Assert.False(ended.WaitOne(1000));
+            });
+            Assert.True(ended.WaitOne(5000));
+            Assert.Empty(told);
+            NoCopiesAreLeft();
+        }
+
         [Fact]
         public void A_click_without_one_email_gives_a_message()
         {
@@ -93,7 +111,7 @@ namespace AllToOnePdf.Tests
             File.WriteAllText(text, "text");
             Click(new FakeMainWindow(new FakeMail()));
             Click(new FakeMainWindow(MailWith(new FakeAttachment("a.docx", text))));
-            Assert.Equal(new[] { "במייל הזה אין תמונות או קובצי PDF", "במייל הזה אין תמונות או קובצי PDF" }, told);
+            Assert.Equal(new[] { "במייל הזה אין תמונות (JPG, PNG, HEIC) או קובצי PDF", "במייל הזה אין תמונות (JPG, PNG, HEIC) או קובצי PDF" }, told);
             Assert.Equal(0, windows);
             NoCopiesAreLeft();
         }

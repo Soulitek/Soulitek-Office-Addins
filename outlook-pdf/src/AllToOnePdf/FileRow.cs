@@ -43,8 +43,9 @@ namespace AllToOnePdf
             {
                 report.IsPdf ? PdfWindow.PagesText(report.Pages) : null,
                 logo ? "כנראה לוגו" : null,
-                report.Signed ? "החתימה הדיגיטלית לא תעבור" : null,
-                report.HasExtras ? "הערות וקבצים שבתוך ה-PDF לא יעברו" : null,
+                report.Signed && report.HasExtras ? "חתימה דיגיטלית, הערות וקבצים לא יעברו"
+                    : report.Signed ? "החתימה הדיגיטלית לא תעבור"
+                    : report.HasExtras ? "הערות וקבצים שבתוך ה-PDF לא יעברו" : null,
             }.Where(note => note != null));
             picture.Image = CanTurn ? Picture(report.Thumbnail) : PdfTile();
             Turn.Click += (sender, args) =>

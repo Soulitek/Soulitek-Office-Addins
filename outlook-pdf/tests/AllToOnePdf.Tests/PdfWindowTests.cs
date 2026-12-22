@@ -82,7 +82,7 @@ namespace AllToOnePdf.Tests
             foreach (var problem in Enum.GetValues(typeof(Problem)).Cast<Problem>().Where(problem => problem != Problem.None))
                 Assert.False(string.IsNullOrEmpty(PdfWindow.Reason(problem)), problem.ToString());
             Assert.Equal("מוגן בסיסמה", PdfWindow.Reason(Problem.Password));
-            Assert.Equal("טופס שאי אפשר לאחד", PdfWindow.Reason(Problem.Form));
+            Assert.Equal("טופס או סימון שאי אפשר לאחד", PdfWindow.Reason(Problem.Form));
         }
 
         [Fact]
@@ -95,6 +95,28 @@ namespace AllToOnePdf.Tests
             var window = Open();
 
             Assert.Equal(new[] { "עמוד אחד. החתימה הדיגיטלית לא תעבור", "עמוד אחד. הערות וקבצים שבתוך ה-PDF לא יעברו" }, window.Rows.Select(row => row.Note.Text));
+        }
+
+        // Seven files: the list has a scroll bar, and the row is at its narrowest.
+        [Fact]
+        public void The_whole_warning_can_be_read()
+        {
+            var pdf = new SamplePdf { Catalog = "/AcroForm << /Fields [6 0 R] >> /Names << /EmbeddedFiles << /Names [(a.xml) 3 0 R] >> >>" };
+            pdf.Page("one", "/Annots [6 0 R]");
+            pdf.Add("<< /Type /Annot /Subtype /Widget /T (s) /FT /Sig /V << /Type /Sig >> /Rect [50 600 250 620] /AP << /N 7 0 R >> >>");
+            pdf.Add(SamplePdf.Look("Signed"));
+            for (var i = 0; i < 119; i++)
+                pdf.Page("more");
+            pdf.Save(NewFile("contract.pdf").Path);
+            for (var i = 0; i < 6; i++)
+                Pdf(i + ".pdf", 1);
+            var window = Open();
+            window.CreateControl();
+            window.PerformLayout();
+
+            var note = window.Rows[0].Note;
+            Assert.Equal("120 עמודים. חתימה דיגיטלית, הערות וקבצים לא יעברו", note.Text);
+            Assert.InRange(TextRenderer.MeasureText(note.Text, note.Font).Width, 1, note.Width);
         }
 
         [Fact]
@@ -246,11 +268,46 @@ namespace AllToOnePdf.Tests
             var handle = window.Handle;
             window.Close();
             Assert.False(window.IsDisposed);
-            Assert.False(window.StopButton.Enabled);
 
             work();
             Assert.True(window.IsDisposed);
             Assert.Empty(window.Rows);
+        }
+
+        // A file that is never finished must not keep Outlook locked.
+        [Fact]
+        public void Closing_twice_does_not_wait()
+        {
+            Photo("a.jpg");
+            var window = New();
+            window.InBackground = later => { };
+            window.Start();
+            var handle = window.Handle;
+            window.Close();
+            Assert.Contains("לחיצה נוספת", window.Status.Text);
+            Assert.True(window.StopButton.Enabled);
+            window.Close();
+            Assert.True(window.IsDisposed);
+        }
+
+        [Fact]
+        public void Closing_while_the_pdf_is_moved_to_its_place_takes_it_back()
+        {
+            Photo("a.jpg");
+            Text("b.xlsx");
+            PdfWindow window = null;
+            window = Open(made =>
+            {
+                window.Close();
+                var path = Path.Combine(folder, "result", "made.pdf");
+                File.Move(made, path);
+                return path;
+            });
+            var handle = window.Handle;
+            Click(window.CreateButton);
+            Assert.True(window.IsDisposed);
+            Assert.Empty(Results());
+            Assert.Empty(shown);
         }
 
         [Fact]

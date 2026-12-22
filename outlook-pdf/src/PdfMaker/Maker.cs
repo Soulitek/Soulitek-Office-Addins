@@ -117,7 +117,14 @@ namespace PdfMaker
                 }
                 finally
                 {
-                    Dispatcher.CurrentDispatcher.InvokeShutdown();
+                    try
+                    {
+                        Dispatcher.CurrentDispatcher.InvokeShutdown();
+                    }
+                    catch (Exception)
+                    {
+                        // Windows has no room for one more hidden window. An error that leaves a thread would close Outlook.
+                    }
                 }
             });
             thread.SetApartmentState(ApartmentState.STA);

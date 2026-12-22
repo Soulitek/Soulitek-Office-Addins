@@ -17,6 +17,7 @@ namespace AllToOnePdf
     internal sealed class PdfWindow : Form
     {
         private const string SomethingWentWrong = "משהו השתבש, נסה שוב";
+        private const string Stopping = "עוצר... לחיצה נוספת סוגרת מיד";
         private const int RowsInView = 6;
 
         internal readonly List<FileRow> Rows = new List<FileRow>();
@@ -128,7 +129,7 @@ namespace AllToOnePdf
                 case Problem.Damaged: return "הקובץ פגום או לא נפתח";
                 case Problem.CannotOpenHeic: return "המחשב הזה לא מצליח לפתוח תמונת אייפון (HEIC). אפשר לבקש מהלקוח JPG";
                 case Problem.Password: return "מוגן בסיסמה";
-                case Problem.Form: return "טופס שאי אפשר לאחד";
+                case Problem.Form: return "טופס או סימון שאי אפשר לאחד";
                 case Problem.Portfolio: return "קובץ PDF שיש בתוכו קבצים אחרים";
                 case Problem.Layers: return "קובץ PDF עם שכבות מוסתרות";
                 case Problem.TooLarge: return "הקובץ גדול מדי";
@@ -191,6 +192,11 @@ namespace AllToOnePdf
                     if (stopped)
                         return;
                     var path = keep(making);
+                    if (stopped)
+                    {
+                        File.Delete(path);
+                        return;
+                    }
                     OnWindow(() => Done(path));
                 }
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
@@ -244,7 +250,7 @@ namespace AllToOnePdf
 
         private void FitList(int rows) => list.Height = Pixels(64) * Math.Max(1, Math.Min(RowsInView, rows)) + 2;
 
-        private void Report(string text) => OnWindow(() => Status.Text = stopped ? "עוצר..." : text);
+        private void Report(string text) => OnWindow(() => Status.Text = stopped ? Stopping : text);
 
         private void Tell(string text)
         {
@@ -355,11 +361,12 @@ namespace AllToOnePdf
             base.OnFormClosing(e);
             if (!working)
                 return;
-            // The background work stops after the file it is on, and then closes the window.
-            e.Cancel = true;
+            // The background work stops after the file it is on, and then closes the window. Closing again
+            // does not wait: a damaged file may never be finished, and Outlook is locked until then.
+            var again = stopped;
             stopped = true;
-            StopButton.Enabled = false;
-            Status.Text = "עוצר...";
+            Status.Text = Stopping;
+            e.Cancel = !again && e.CloseReason != CloseReason.WindowsShutDown;
         }
 
         private static void AddRow(TableLayoutPanel parts, Control part)

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using PdfMaker;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
@@ -83,6 +84,50 @@ namespace AllToOnePdf.Tests
 
             new SamplePdf().Save(One); // No pages.
             Assert.Equal(Problem.Damaged, Look().Problem);
+        }
+
+        // What was added last is lost, and the older version is still complete.
+        [Theory]
+        [InlineData(60)]
+        [InlineData(250)]
+        [InlineData(-100)]
+        [InlineData(-20)]
+        public void A_pdf_that_was_cut_inside_its_last_update_is_damaged(int cut)
+        {
+            var update = SamplePdf.SaveFilledLater(One);
+            Assert.Contains("(Dana) Tj", Assert.Single(Join(One)));
+            var file = File.ReadAllBytes(One);
+            File.WriteAllBytes(One, file.Take(cut > 0 ? update + cut : file.Length + cut).ToArray());
+            Assert.Equal(Problem.Damaged, Look().Problem);
+        }
+
+        // Such a file would close Outlook: PDFsharp follows the list without end.
+        [Fact]
+        public void A_list_of_pages_that_holds_itself_is_damaged()
+        {
+            new SamplePdf().Page("one").Save(One);
+            File.WriteAllText(One, File.ReadAllText(One).Replace("/Kids [4 0 R]", "/Kids [2 0 R]"));
+            Assert.Equal(Problem.Damaged, Look().Problem);
+        }
+
+        [Fact(Timeout = 10000)]
+        public async Task Fields_that_hold_themselves_do_not_take_forever()
+        {
+            SamplePdf.Form("one", "/FT /Tx /Kids [6 0 R 6 0 R 6 0 R 6 0 R 6 0 R 6 0 R 6 0 R 6 0 R]", null).Save(One);
+            var look = await Task.Run(Look);
+            Assert.False(look.Signed);
+        }
+
+        // Large plans are written small, with a number that says how much to enlarge them.
+        [Fact]
+        public void A_page_keeps_its_enlargement()
+        {
+            new SamplePdf().Page("plan", "/UserUnit 10").Page("one").Save(One);
+            using (var pdf = Open(Joined(One)))
+            {
+                Assert.Equal(10, pdf.Pages[0].Elements.GetReal("/UserUnit"));
+                Assert.False(pdf.Pages[1].Elements.ContainsKey("/UserUnit"));
+            }
         }
 
         // The page of such a file only says "open this in Adobe Reader". The documents are inside it.
@@ -169,7 +214,51 @@ namespace AllToOnePdf.Tests
             SamplePdf.Form("one", "/FT /Tx /V (Dana)", SamplePdf.Stream("/Tx BMC EMC", "/Subtype /Form /BBox [0 0 200 20]")).Save(One);
             Assert.Equal(Problem.Form, Look().Problem);
 
+            SamplePdf.Form("one", "/FT /Tx /V (Dana)", SamplePdf.Look("")).Save(One);
+            Assert.Equal(Problem.Form, Look().Problem);
+
             SamplePdf.Form("one", "/FT /Btn /V /Yes", null).Save(One);
+            Assert.Equal(Problem.Form, Look().Problem);
+        }
+
+        [Theory]
+        [InlineData(@"(Dana \(home\)) Tj")]
+        [InlineData("[(Da) -20 (na)] TJ")]
+        [InlineData("<00440061> Tj")]
+        [InlineData("[<0044> 5 <0061>] TJ")]
+        public void A_text_can_be_drawn_in_several_ways(string text)
+        {
+            SamplePdf.Form("one", "/FT /Tx /V (Dana)", SamplePdf.Stream("/Tx BMC BT /F1 12 Tf " + text + " ET EMC", "/BBox [0 0 200 20]")).Save(One);
+            Assert.Equal(Problem.None, Look().Problem);
+        }
+
+        // The value says "ticked", and there is no picture of a tick to draw.
+        [Theory]
+        [InlineData("/V /Yes", "Yes", "", true)]
+        [InlineData("/V /Yes /AS /Yes", "On", "", true)]
+        [InlineData("/V /Yes /AS /Off", "Yes", "/NeedAppearances true", true)]
+        [InlineData("/V /Yes /AS /Off", "Yes", "", false)]
+        [InlineData("/V /Yes /AS /Yes", "Yes", "/NeedAppearances true", false)]
+        [InlineData("/V /Other /AS /Off", "Yes", "/NeedAppearances true", false)]
+        [InlineData("", "Yes", "", false)]
+        public void A_tick_that_is_not_drawn_is_refused(string value, string picture, string form, bool refused)
+        {
+            var pdf = SamplePdf.Form("one", "/FT /Btn " + value + " /AP << /N << /" + picture + " 7 0 R >> >>", null, form);
+            pdf.Add(SamplePdf.Look("X"));
+            pdf.Save(One);
+            Assert.Equal(refused ? Problem.Form : Problem.None, Look().Problem);
+        }
+
+        // Adobe Reader draws these by itself. In the joined file they would be gone, and one of them may be a signature.
+        [Theory]
+        [InlineData("/Subtype /FreeText /Contents (I agree, Dana)")]
+        [InlineData("/Subtype /Ink /InkList [[60 605 100 615 140 602]]")]
+        [InlineData("/Subtype /Stamp /Name /Approved")]
+        [InlineData("/Subtype /Line /L [50 600 250 620]")]
+        [InlineData("/Subtype /Square")]
+        public void A_mark_without_a_picture_of_its_own_is_refused(string mark)
+        {
+            SamplePdf.Mark("contract", mark, null).Save(One);
             Assert.Equal(Problem.Form, Look().Problem);
         }
 
@@ -207,6 +296,8 @@ namespace AllToOnePdf.Tests
         public void A_form_that_only_adobe_can_draw_is_refused()
         {
             Save("Please wait", "/NeedsRendering true");
+            Assert.Equal(Problem.Form, Look().Problem);
+            Save("Please wait", "/AcroForm << /XFA (form) /Fields [] >>");
             Assert.Equal(Problem.Form, Look().Problem);
         }
 
@@ -248,7 +339,7 @@ namespace AllToOnePdf.Tests
         [InlineData("/Subtype /Highlight /Contents (a note)", true, true)]
         [InlineData("/Subtype /Highlight", true, false)]
         [InlineData("/Subtype /FileAttachment", true, true)]
-        [InlineData("/Subtype /FreeText /Contents (a text without a picture of its own)", false, true)]
+        [InlineData("/Subtype /Highlight", false, true)]
         [InlineData("/Subtype /Link /A << /S /URI /URI (https://example.com) >>", false, false)]
         public void What_stays_behind_is_known(string mark, bool look, bool extras)
         {

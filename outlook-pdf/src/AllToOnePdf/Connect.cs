@@ -84,7 +84,7 @@ namespace AllToOnePdf
                 using (var area = new ClosedArea())
                 {
                     if (!files.Files.Any(file => file.Problem == Problem.Damaged || file.Problem == Problem.None && area.Maker.CanGoIn(file.Path)))
-                        return "במייל הזה אין תמונות או קובצי PDF";
+                        return "במייל הזה אין תמונות (JPG, PNG, HEIC) או קובצי PDF";
                     Application.EnableVisualStyles();
                     // Without an owner, the window opens over the Outlook window that was clicked.
                     using (var window = new PdfWindow(files, area.Maker, Path.Combine(work.Path, "result"),

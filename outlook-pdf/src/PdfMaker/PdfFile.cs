@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.Advanced;
 using PdfSharp.Pdf.IO;
@@ -29,7 +31,7 @@ namespace PdfMaker
                 {
                     IsPdf = true,
                     Pages = pdf.PageCount,
-                    Signed = IsSigned(FormOf(pdf)?.Elements.GetArray("/Fields"), null, 0),
+                    Signed = IsSigned(FormOf(pdf)?.Elements.GetArray("/Fields"), null, new HashSet<PdfDictionary>()),
                     HasExtras = catalog.GetDictionary("/Names")?.Elements.GetDictionary("/EmbeddedFiles") != null
                         || pdf.Pages.Cast<PdfPage>().SelectMany(VisibleMarksOf).Any(StaysBehind),
                 };
@@ -45,12 +47,19 @@ namespace PdfMaker
                 foreach (var page in pages)
                     DrawMarks(pdf, page);
                 foreach (var page in pages)
-                    target.AddPage(page);
+                {
+                    var added = target.AddPage(page);
+                    // How much to enlarge the page. PDFsharp does not copy it.
+                    if (page.Elements.ContainsKey("/UserUnit"))
+                        added.Elements.SetReal("/UserUnit", page.Elements.GetReal("/UserUnit"));
+                }
             }
         }
 
         private static PdfDocument Open(string path)
         {
+            if (IsCutInLastUpdate(path))
+                throw new ProblemException(Problem.Damaged);
             var needsPassword = false;
             PdfDocument pdf;
             try
@@ -80,12 +89,54 @@ namespace PdfMaker
             }
         }
 
+        /// <summary>
+        /// Filling or signing a PDF can add to its end and leave the older version in front. When the
+        /// addition is cut, PDFsharp silently opens the older version. A whole PDF ends with an end mark.
+        /// </summary>
+        private static bool IsCutInLastUpdate(string path)
+        {
+            bool ended = false, cut = false;
+            foreach (var line in File.ReadLines(path, Encoding.GetEncoding(28591)))
+            {
+                int end = line.LastIndexOf("%%EOF", StringComparison.Ordinal), part = line.LastIndexOf(" obj", StringComparison.Ordinal);
+                if (end < 0 && part < 0)
+                    continue;
+                ended |= end >= 0;
+                cut = ended && part > end;
+            }
+            return cut;
+        }
+
+        /// <summary>PDFsharp follows the list of pages without end when it holds itself, and that would close Outlook.</summary>
+        private static bool HoldsItself(PdfDictionary pages)
+        {
+            var seen = new HashSet<PdfDictionary>();
+            var left = new Stack<PdfDictionary>();
+            left.Push(pages);
+            while (left.Count > 0)
+            {
+                var item = left.Pop();
+                var kids = item?.Elements.GetArray("/Kids");
+                if (kids == null)
+                    continue;
+                if (!seen.Add(item))
+                    return true;
+                for (var i = 0; i < kids.Elements.Count; i++)
+                    left.Push(kids.Elements.GetDictionary(i));
+            }
+            return false;
+        }
+
         private static void Check(PdfDocument pdf)
         {
             var catalog = pdf.Internals.Catalog.Elements;
+            if (HoldsItself(catalog.GetDictionary("/Pages")))
+                throw new ProblemException(Problem.Damaged);
             if (catalog.GetDictionary("/Collection") != null)
                 throw new ProblemException(Problem.Portfolio);
-            if (catalog.GetBoolean("/NeedsRendering"))
+            // Only Adobe Reader can draw such a form. For the others there is a page that says "please wait".
+            var form = FormOf(pdf)?.Elements;
+            if (catalog.GetBoolean("/NeedsRendering") || form != null && form.ContainsKey("/XFA") && !(form.GetArray("/Fields")?.Elements.Count > 0))
                 throw new ProblemException(Problem.Form);
             // The list of hidden layers belongs to the file. Without it, everything is shown.
             var layers = catalog.GetDictionary("/OCProperties")?.Elements.GetDictionary("/D")?.Elements;
@@ -94,24 +145,24 @@ namespace PdfMaker
             if (pdf.PageCount == 0)
                 throw new ProblemException(Problem.Damaged);
 
-            var drawAgain = FormOf(pdf)?.Elements.GetBoolean("/NeedAppearances") == true;
-            if (pdf.Pages.Cast<PdfPage>().SelectMany(VisibleMarksOf).Any(mark => KindOf(mark) == "/Widget" && LosesItsValue(mark, drawAgain)))
+            var drawAgain = form?.GetBoolean("/NeedAppearances") == true;
+            if (pdf.Pages.Cast<PdfPage>().SelectMany(VisibleMarksOf).Any(mark => KindOf(mark) == "/Widget" ? LosesItsValue(mark, drawAgain) : HasNoPicture(mark)))
                 throw new ProblemException(Problem.Form);
         }
 
         private static PdfDictionary FormOf(PdfDocument pdf) => pdf.Internals.Catalog.Elements.GetDictionary("/AcroForm");
 
-        private static bool IsSigned(PdfArray fields, string kind, int depth)
+        private static bool IsSigned(PdfArray fields, string kind, HashSet<PdfDictionary> seen)
         {
-            if (fields == null || depth > 20)
+            if (fields == null)
                 return false;
             for (var i = 0; i < fields.Elements.Count; i++)
             {
                 var field = fields.Elements.GetDictionary(i);
-                if (field == null)
+                if (field == null || !seen.Add(field))
                     continue;
                 var own = field.Elements.ContainsKey("/FT") ? field.Elements.GetName("/FT") : kind;
-                if (own == "/Sig" && field.Elements.ContainsKey("/V") || IsSigned(field.Elements.GetArray("/Kids"), own, depth + 1))
+                if (own == "/Sig" && field.Elements.ContainsKey("/V") || IsSigned(field.Elements.GetArray("/Kids"), own, seen))
                     return true;
             }
             return false;
@@ -131,6 +182,16 @@ namespace PdfMaker
 
         private static string KindOf(PdfDictionary mark) => mark.Elements.GetName("/Subtype");
 
+        /// <summary>
+        /// A typed text, a drawn signature or a stamp that Adobe Reader draws by itself. The joined file
+        /// cannot. A mark on text is different: the text under it stays, and the row says what is lost.
+        /// </summary>
+        private static bool HasNoPicture(PdfDictionary mark)
+        {
+            var kind = KindOf(mark);
+            return !LinksAndWindows.Contains(kind) && !Notes.Contains(kind) && !MarksOnText.Contains(kind) && LookOf(mark) == null;
+        }
+
         /// <summary>Something that the user sees or can open in the file, and that will not be in the joined one.</summary>
         private static bool StaysBehind(PdfDictionary mark)
         {
@@ -144,11 +205,15 @@ namespace PdfMaker
         /// <summary>A field with a value that is not drawn: Adobe Reader would draw it, the joined file cannot.</summary>
         private static bool LosesItsValue(PdfDictionary field, bool drawAgain)
         {
-            if (!IsFilled(Inherited(field, "/V")))
+            var value = Inherited(field, "/V");
+            if (!IsFilled(value))
                 return false;
             switch ((Inherited(field, "/FT") as PdfName)?.Value)
             {
-                case "/Btn": return field.Elements.GetDictionary("/AP") == null;
+                // "Off" is right for the other boxes of a group. The box that has a picture for the value should be on.
+                case "/Btn": return field.Elements.GetName("/AS") == "/Off"
+                    ? drawAgain && value is PdfName state && field.Elements.GetDictionary("/AP")?.Elements.GetDictionary("/N")?.Elements.ContainsKey(state.Value) == true
+                    : LookOf(field) == null;
                 case "/Tx":
                 case "/Ch": return drawAgain || !DrawsText(LookOf(field));
                 default: return false;
@@ -180,7 +245,8 @@ namespace PdfMaker
         private static bool DrawsText(PdfDictionary look)
         {
             var drawing = look == null ? "" : Encoding.ASCII.GetString(look.Stream.UnfilteredValue);
-            return new[] { "Tj", "TJ", "'", "\"", " Do" }.Any(drawing.Contains);
+            var hasLetters = Regex.IsMatch(drawing, @"[(](?!\s*[)])|<\s*[0-9A-Fa-f]");
+            return drawing.Contains(" Do") || hasLetters && new[] { "Tj", "TJ", "'", "\"" }.Any(drawing.Contains);
         }
 
         /// <summary>The picture of a mark. A tick box has one for each state.</summary>
