@@ -75,7 +75,7 @@
 
 ## קוד של אחרים
 
-שני התוספים האחרים כאן הם בלי קוד חיצוני. חיבור של קובצי PDF צריך ספרייה, ולכן בתוסף הזה יש אחת: [PDFsharp 6.2.4](https://github.com/empira/PDFsharp), עם כמה ספריות קטנות של Microsoft שהיא צריכה. הרישיון של כולן הוא MIT, והוא נמצא ב-[LICENSES.txt](licenses/LICENSES.txt) וגם מותקן ליד התוסף.
+חיבור של קובצי PDF צריך ספרייה, ולכן יש בתוסף אחת: [PDFsharp 6.2.4](https://github.com/empira/PDFsharp), עם כמה ספריות קטנות של Microsoft שהיא צריכה. הרישיון של כולן הוא MIT, והוא נמצא ב-[LICENSES.txt](licenses/LICENSES.txt) וגם מותקן ליד התוסף.
 
 הגרסה קבועה. מגרסה 6.5.0 הרישיון של PDFsharp אחר, ואי אפשר להשתמש בה כאן.
 
