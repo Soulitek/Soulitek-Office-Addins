@@ -13,11 +13,12 @@ namespace AllToOnePdf
 
         public static string NameFor(string sender, DateTime date)
         {
-            var name = Clean(sender);
-            // In Hebrew the "from" is a letter that joins the name. Before a foreign name it needs a line.
-            var from = name == "" ? "" : name[0] >= 'א' && name[0] <= 'ת' ? " מ" + name : " מ-" + name;
-            return "מסמכים" + from + " " + date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".pdf";
+            var from = From(Clean(sender));
+            return "מסמכים " + (from == "" ? "" : from + " ") + date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".pdf";
         }
+
+        /// <summary>"From" with the name. In Hebrew it is a letter that joins the name, and before a foreign name it needs a line.</summary>
+        public static string From(string name) => name == "" ? "" : (name[0] >= 'א' && name[0] <= 'ת' ? "מ" : "מ-") + name;
 
         private static string Clean(string sender)
         {
