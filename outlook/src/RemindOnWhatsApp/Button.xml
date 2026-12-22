@@ -1,0 +1,3 @@
+<group id="remindOnWhatsAppGroup{number}" label="וואטסאפ">
+  <button id="remindOnWhatsAppButton{number}" size="large" label="תזכורת לפגישה" getImage="OnGetImage" onAction="OnReminderClick" screentip="תזכורת לפגישה" supertip="פותח צ'אט בוואטסאפ עם תזכורת מוכנה לפגישה. נבנה באהבה על ידי Soulitek.co.il"/>
+</group>

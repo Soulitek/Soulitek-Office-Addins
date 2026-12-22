@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Xml.Linq;
@@ -34,6 +35,20 @@ namespace ReplyOnWhatsApp.Tests
             Assert.True(Marshal.IsTypeVisibleFromCom(typeof(Connect)));
             Assert.Equal("DD2CCC8A-9DD5-459D-A3D3-43CF578321ED", typeof(Connect).GUID.ToString().ToUpperInvariant());
             Assert.Equal("ReplyOnWhatsApp.Connect", Marshal.GenerateProgIdForType(typeof(Connect)));
+        }
+
+        [Fact]
+        public void The_button_shows_the_WhatsApp_icon()
+        {
+            var button = Button(new Connect().GetCustomUI("Microsoft.Outlook.Explorer"));
+            Assert.Null(button.Attribute("imageMso"));
+            var method = typeof(Connect).GetMethod(button.Attribute("getImage").Value);
+            using (var picture = Assert.IsType<Bitmap>(method.Invoke(new Connect(), new object[] { null })))
+            {
+                Assert.Equal(new Size(64, 64), picture.Size);
+                Assert.Equal(Color.FromArgb(0x25, 0xD3, 0x66), picture.GetPixel(32, 4));
+                Assert.Equal(0, picture.GetPixel(0, 0).A);
+            }
         }
 
         private readonly List<string> opened = new List<string>(), told = new List<string>();

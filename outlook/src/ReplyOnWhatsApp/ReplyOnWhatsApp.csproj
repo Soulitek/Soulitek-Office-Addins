@@ -5,6 +5,7 @@
   <ItemGroup>
     <Reference Include="Microsoft.CSharp" />
     <EmbeddedResource Include="Ribbon.xml" LogicalName="Ribbon.xml" />
+    <EmbeddedResource Include="WhatsApp.png" LogicalName="WhatsApp.png" />
     <InternalsVisibleTo Include="ReplyOnWhatsApp.Tests" />
   </ItemGroup>
 </Project>

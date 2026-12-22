@@ -21,7 +21,7 @@ namespace ReplyOnWhatsApp.Setup
             this.installation = installation;
             this.outlook = outlook;
 
-            Text = "ענה בוואטסאפ";
+            Text = Product.Title;
             Font = new Font("Segoe UI", 10);
             RightToLeft = RightToLeft.Yes;
             RightToLeftLayout = true;
@@ -57,7 +57,7 @@ namespace ReplyOnWhatsApp.Setup
                     Show("סגור את אאוטלוק ונסה שוב", Do("נסה שוב", ShowNext), Close("ביטול"));
                     break;
                 case SetupFlow.OfferInstall:
-                    Show("להתקין את הכפתור \"ענה בוואטסאפ\"?", Do("התקן", Install), Close("ביטול"));
+                    Show($"להתקין את הכפתור \"{Product.Title}\"?", Do("התקן", Install), Close("ביטול"));
                     break;
                 default:
                     Show("הכפתור כבר מותקן. לעדכן או להסיר?\nההסרה תמחק גם את המספרים שנשמרו",
@@ -67,7 +67,7 @@ namespace ReplyOnWhatsApp.Setup
         }
 
         private void Install() => Change(() => installation.Install(Program.CarriedAddIn()),
-            "הותקן. פתח את אאוטלוק וחפש את הכפתור בלשונית \"בית\"");
+            "הותקן. פתח את אאוטלוק וחפש את הכפתור " + Product.Place);
 
         private void Remove() => Change(installation.Remove, "הכפתור הוסר");
 

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>CheckBeforeSending-Setup</AssemblyName>
+    <RootNamespace>CheckBeforeSending.Setup</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Setup.Tests" />
+    <Compile Include="..\..\outlook\src\ReplyOnWhatsApp\Credit.cs" Link="Credit.cs" />
+    <!-- The add-in is carried inside the setup file, not next to it. release.py makes it. -->
+    <EmbeddedResource Include="..\dist\CheckBeforeSending.dotm" LogicalName="CheckBeforeSending.dotm" />
+  </ItemGroup>
+</Project>
