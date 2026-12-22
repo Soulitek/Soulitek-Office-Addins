@@ -3,3 +3,6 @@ obj/
 dist/
 .superpowers/
 .vs/
+.env
+__pycache__/
+~$*
