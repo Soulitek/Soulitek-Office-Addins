@@ -1,6 +1,6 @@
 # "Meeting reminder" button for Outlook: design
 
-Date: 2026-12-22. **Waiting for Eitan's approval.** Eitan picked the idea and the one-line example. Everything marked **(call)** was decided while writing this document.
+Date: 2026-12-22. Approved by Eitan in chat, as a separate add-in. Items marked **(call)** are choices made while writing this document; the main ones were in the summary Eitan approved.
 
 ## Why
 
@@ -53,7 +53,7 @@ Numbers are searched in the subject, the location and the notes, with the rules 
 | Other attendees, any number | The window opens. Text that was sent to people can hold the user's own number **(call)** |
 | Several numbers, or none | The window opens |
 
-- **Remembering:** with exactly one other attendee, the picked or typed number is remembered for that email address, in the same file as the email button. A number remembered from an email also helps here, and the other way round. In the meeting window the remembered number is the selected one, before numbers from the text **(call)**.
+- **Remembering:** with exactly one other attendee, the picked or typed number is remembered for that email address, in this add-in's own file. The email button has its own file, and the two are not shared. In the meeting window the remembered number is the selected one, before numbers from the text **(call)**.
 - **Not remembered:** a meeting without attendees has no address to remember by, and with several attendees it is not known whose number it is **(call)**. Writing the number in the meeting makes the next reminder one click.
 - **Attendees** are the people in the meeting, including an organizer who is not the user. The user's own addresses and rooms are left out.
 
@@ -74,10 +74,12 @@ If the notes cannot be read, they count as empty.
 
 | Approach | Trade-off |
 |---|---|
-| **Same add-in and installer (recommended)** | One memory of numbers, no copied code, one thing for Outlook to load. The README's promise "every add-in is one button" changes. A mistake in the calendar part of the ribbon can hide both buttons in the main window, so this is the first thing to try in the real Outlook. |
-| Separate add-in | Keeps the promise and cannot harm the existing button. Needs shared code, a second installer, and a decision about `numbers.txt`, which is deleted when the first add-in is removed. |
+| **Separate add-in (picked by Eitan)** | Keeps the README's promise, "every add-in is one button", and cannot break the existing button. Needs a second installer, and remembered numbers are not shared. |
+| Same add-in and installer | One memory of numbers and one thing for Outlook to load. A mistake in the calendar part of the ribbon could hide the existing button too. |
 
-With the same add-in **(call)**: the file `ReplyOnWhatsApp-Setup.exe`, the folder and the registry names stay, so the download link and updates keep working. Only the texts change: the setup window and Outlook's add-in list name both buttons. Version 1.1.0.
+**Names (call):** the add-in is `RemindOnWhatsApp`, like `ReplyOnWhatsApp`, and its installer is `RemindOnWhatsApp-Setup.exe`. It has its own folder, registry names and `numbers.txt`. Version 1.0.0.
+
+**Shared code (call):** the new projects compile the existing source files for numbers, the small window, the chat link and the installer. There is no copied code and no shared file on the user's computer, so removing or updating one add-in does not touch the other. The existing add-in gets only small openings for this, and behaves exactly as before.
 
 ## What was checked in the documentation
 
@@ -91,7 +93,15 @@ With the same add-in **(call)**: the file `ReplyOnWhatsApp-Setup.exe`, the folde
 | Attendees | `Recipient.Type`: 0 organizer, 1 required, 2 optional, 3 room or equipment. ([Microsoft](https://learn.microsoft.com/office/vba/api/outlook.olmeetingrecipienttype)) |
 | Waze | `https://waze.com/ul?q=`, with the address encoded. The app opens, or the website when there is no app. Hebrew is not mentioned. ([Waze](https://developers.google.com/waze/deeplinks)) |
 
-**Still open:** the exact names of the calendar's tabs. When a meeting is selected, Outlook shows an extra tab, and the button should be there too. Microsoft lists the names only in two Excel files, `outlookexplorercontrols.xlsx` and `outlookapptitemcontrols.xlsx`, [on its GitHub](https://github.com/OfficeDev/office-fluent-ui-command-identifiers). They were not downloaded. The names are checked there before any ribbon code.
+**Tab names,** from Microsoft's own lists for Microsoft 365 (`outlookexplorercontrols.xlsx` and `outlookapptitemcontrols.xlsx`, [on its GitHub](https://github.com/OfficeDev/office-fluent-ui-command-identifiers)):
+
+| Where the button is | Tab set | Tab |
+|---|---|---|
+| Calendar, Home | none | `TabCalendar` |
+| Calendar shown as a list, Home | none | `TabCalendarTableView` |
+| A meeting is selected | `TabSetAppointment` | `TabAppointment` |
+| A meeting from a series is selected | `TabSetReccurringAppointment` (Microsoft's own spelling) | `TabRecurringAppointment` |
+| The window of an open meeting | none | `TabAppointment` |
 
 ## Limits
 
