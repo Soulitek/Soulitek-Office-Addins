@@ -74,6 +74,13 @@ namespace AllToOnePdf.Tests
         }
     }
 
+    /// <summary>Security software takes the file away right after it was saved.</summary>
+    public class FakeBlockedAttachment : FakeAttachment
+    {
+        public FakeBlockedAttachment(string name) : base(name, null) { }
+        public new void SaveAsFile(string path) { }
+    }
+
     public class FakeMail
     {
         public int Class = 43;

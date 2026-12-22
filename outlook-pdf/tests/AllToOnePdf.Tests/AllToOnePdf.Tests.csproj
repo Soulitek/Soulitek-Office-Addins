@@ -13,6 +13,7 @@
     <Reference Include="System.Xaml" />
     <ProjectReference Include="..\..\src\AllToOnePdf\AllToOnePdf.csproj" />
     <ProjectReference Include="..\..\src\PdfMaker\PdfMaker.csproj" />
+    <ProjectReference Include="../../src/Setup/Setup.csproj" />
     <ProjectReference Include="../OutsideProgram/OutsideProgram.csproj" ReferenceOutputAssembly="false" OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" />
     <None Include="samples\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

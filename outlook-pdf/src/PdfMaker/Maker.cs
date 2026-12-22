@@ -17,8 +17,18 @@ namespace PdfMaker
         // The door stays open for as long as the area does.
         public override object InitializeLifetimeService() => null;
 
-        /// <summary>A photo or a PDF, by its first bytes. It is not opened yet.</summary>
-        public bool CanGoIn(string path) => FileKind.Of(path) != Kind.Other;
+        /// <summary>A photo or a PDF, by its first bytes. Also a file that cannot be read: <see cref="Look"/> then says so.</summary>
+        public bool CanGoIn(string path)
+        {
+            try
+            {
+                return FileKind.Of(path) != Kind.Other;
+            }
+            catch (Exception)
+            {
+                return true;
+            }
+        }
 
         /// <summary>Opens the file and checks that it can go into the PDF.</summary>
         public FileReport Look(string path)

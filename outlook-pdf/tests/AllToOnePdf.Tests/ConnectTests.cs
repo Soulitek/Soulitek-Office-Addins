@@ -103,8 +103,9 @@ namespace AllToOnePdf.Tests
         public void An_attachment_that_cannot_be_read_opens_the_window()
         {
             Click(new FakeMainWindow(MailWith(new FakeAttachment("a.jpg", null))), window => { });
+            Click(new FakeMainWindow(MailWith(new FakeBlockedAttachment("a.jpg"))), window => { });
             Assert.Empty(told);
-            Assert.Equal(1, windows);
+            Assert.Equal(2, windows);
         }
 
         [Fact]

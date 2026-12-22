@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>AllToOnePdf-Setup</AssemblyName>
+    <RootNamespace>AllToOnePdf.Setup</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AllToOnePdf.Tests" />
+    <Compile Include="../AllToOnePdf/Credit.cs" Link="Credit.cs" />
+    <!-- The add-in is carried inside the setup file, not next to it. -->
+    <ProjectReference Include="../AllToOnePdf/AllToOnePdf.csproj" ReferenceOutputAssembly="false" OutputItemType="CarriedAddIn" />
+  </ItemGroup>
+  <Target Name="CarryAddIn" AfterTargets="ResolveProjectReferences" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <CarriedFile Include="%(CarriedAddIn.RootDir)%(CarriedAddIn.Directory)*.dll;%(CarriedAddIn.RootDir)%(CarriedAddIn.Directory)*.dll.config;../../licenses/LICENSES.txt" />
+      <EmbeddedResource Include="@(CarriedFile)" LogicalName="files/%(CarriedFile.Filename)%(CarriedFile.Extension)" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+</Project>
