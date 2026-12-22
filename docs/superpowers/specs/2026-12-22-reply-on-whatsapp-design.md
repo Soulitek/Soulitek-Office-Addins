@@ -40,7 +40,7 @@ When there is no single clear number, a small window opens (Hebrew, right to lef
 ## Rules
 
 - The button never sends anything. The user presses send in WhatsApp.
-- **One number in the email:** the chat opens at once.
+- **One number in the email:** the chat opens at once, also when another number is remembered for that sender (decided by Eitan on 2026-12-22).
 - **Several numbers:** the window opens. Each number shows the line it was found in **(call)**, so the user can tell whose it is.
 - **No number:** the window opens and asks for one.
 - **Remembering:** a number that was picked or typed is remembered for that sender's address. Next time it is already selected in the window when the email has that number or no number, and only filled in when the email has other numbers, because one address can serve several people **(call)**. The window still opens, so a wrong number can be seen and fixed.
