@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>ReplyOnWhatsApp-Setup</AssemblyName>
+    <RootNamespace>ReplyOnWhatsApp.Setup</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ReplyOnWhatsApp.Tests" />
+    <!-- Only the build order. The library is carried inside the setup file, not next to it. -->
+    <ProjectReference Include="..\ReplyOnWhatsApp\ReplyOnWhatsApp.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="CarryAddIn" AfterTargets="ResolveProjectReferences" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <EmbeddedResource Include="..\ReplyOnWhatsApp\bin\$(Configuration)\net48\ReplyOnWhatsApp.dll" LogicalName="ReplyOnWhatsApp.dll" />
+    </ItemGroup>
+  </Target>
+</Project>

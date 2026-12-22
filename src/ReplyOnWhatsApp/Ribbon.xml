@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon>
+    <tabs>
+      <tab idMso="{tab}">
+        <group id="replyOnWhatsAppGroup" label="וואטסאפ">
+          <button id="replyOnWhatsAppButton" size="large" label="ענה בוואטסאפ" imageMso="ReviewNewComment" onAction="OnReplyClick" screentip="ענה בוואטסאפ" supertip="פותח צ'אט בוואטסאפ עם מי ששלח את המייל. נבנה באהבה על ידי Soulitek.co.il"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

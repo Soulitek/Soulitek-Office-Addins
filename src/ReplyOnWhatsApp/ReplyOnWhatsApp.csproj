@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <EmbeddedResource Include="Ribbon.xml" LogicalName="Ribbon.xml" />
+    <InternalsVisibleTo Include="ReplyOnWhatsApp.Tests" />
+  </ItemGroup>
+</Project>
