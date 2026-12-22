@@ -60,22 +60,4 @@
 - הקישור בתחתית החלון פותח את האתר של SouliTEK בדפדפן, רק כשלוחצים עליו.
 - כל הקוד נמצא בתיקייה `src/`. אפשר לבנות ממנו את קובץ ההתקנה לבד.
 
-## למפתחים
-
-צריך ‎.NET SDK 9 ב-Windows.
-
-```powershell
-dotnet test
-```
-
-מריץ את הבדיקות. הן לא נוגעות באאוטלוק ובמיילים אמיתיים.
-
-```powershell
-dotnet build src/Setup -c Release -o dist
-```
-
-בונה את `dist/ReplyOnWhatsApp-Setup.exe`. התוסף נמצא בתוך הקובץ הזה, ואין צורך בקבצים נוספים.
-
-הבדיקה הידנית נמצאת ב-[docs/manual-test.md](docs/manual-test.md).
-
 נבנה באהבה על ידי [Soulitek.co.il](https://soulitek.co.il)
