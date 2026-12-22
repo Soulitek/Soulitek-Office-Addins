@@ -70,7 +70,8 @@ namespace ReplyOnWhatsApp
                     || Regex.IsMatch(sentence, @"^ב(?:תאריך |-?יום |-?[0-9]).+(?:מאת .+|כתב|כתבה|כתב/ה)\s*:$"));
         }
 
-        private static string FirstName(string senderName)
+        /// <summary>The first name, or null when this does not look like the name of a person.</summary>
+        internal static string FirstName(string senderName)
         {
             var clean = PlainText.WithoutDirectionMarks(senderName).Replace('״', '"').Replace('׳', '\'');
             var parts = clean.Split(',').Select(Words).Where(words => words.Length > 0).ToArray();
