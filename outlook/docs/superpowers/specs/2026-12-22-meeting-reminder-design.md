@@ -41,6 +41,7 @@ When the number is not clear, the existing small window opens with the title "ת
 - Added only when the location looks like a street address: a word and a house number ("הרצל 10, רעננה", "10 Herzl St").
 - Not added for an empty location, a web link, Teams, Zoom, Meet or Webex, a room, floor or office number ("חדר 2"), a location with a phone number, or one longer than 80 characters **(call)**. The length limit keeps the whole link short enough for Windows to open.
 - The link is `https://waze.com/ul?q=<address>`, the address search from Waze's documentation. The button does not open it.
+- The location goes into the message as it is written, also a floor or a gate code after the address **(call)**.
 
 ## Who gets it
 
@@ -55,7 +56,7 @@ Numbers are searched in the subject, the location and the notes, with the rules 
 
 - **Remembering:** with exactly one other attendee, the picked or typed number is remembered for that email address, in this add-in's own file. The email button has its own file, and the two are not shared. In the meeting window the remembered number is the selected one, before numbers from the text **(call)**.
 - **Not remembered:** a meeting without attendees has no address to remember by, and with several attendees it is not known whose number it is **(call)**. Writing the number in the meeting makes the next reminder one click.
-- **Attendees** are the people in the meeting, including an organizer who is not the user. The user's own addresses and rooms are left out.
+- **Attendees** are the people in the meeting, including an organizer who is not the user. The user's own addresses, the user as organizer, and rooms are left out.
 
 ## When there is no chat
 
@@ -108,7 +109,9 @@ If the notes cannot be read, they count as empty.
 - When the meeting is at the customer's place, the address in the message is the customer's own. The button cannot know that. The user deletes the two lines before sending.
 - An address without a house number ("קניון רננים") gets no Waze link.
 - With several attendees the button reminds one person per click, without a name.
-- In someone else's calendar, the owner counts as an attendee, so the window opens.
+- In someone else's calendar, a plain appointment with one number opens the chat at once, like in the user's own.
+- A room that was invited as a normal attendee, and not as a room, looks like a person. The number picked for it is remembered, and is the selected one in the next meeting in that room.
+- A street name that holds a word like "שער" or "מגדל" gets no Waze link, because the same words are used for gates and buildings.
 - The Waze link is long and not pretty in Hebrew, because the address has to be encoded.
 
 ## Not in this version

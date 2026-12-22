@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using ReplyOnWhatsApp;
 
 namespace RemindOnWhatsApp
@@ -12,7 +13,8 @@ namespace RemindOnWhatsApp
         /// <param name="attendeeName">Null when it is not clear who gets the message.</param>
         public static string Build(string attendeeName, DateTime start, bool allDay, string location, DateTime now)
         {
-            var name = MailText.FirstName(attendeeName);
+            // Outlook can show a contact as "Dana Cohen (dana@x.co.il)".
+            var name = MailText.FirstName(Regex.Replace(attendeeName ?? "", @"\([^()]*@[^()]*\)", ""));
             var hour = allDay ? "" : ", ב-" + start.ToString("H:mm", CultureInfo.InvariantCulture);
             var text = (name == null ? "היי, " : $"היי {name}, ") + $"תזכורת לפגישה שלנו {Day(start, now)}{hour}.";
 

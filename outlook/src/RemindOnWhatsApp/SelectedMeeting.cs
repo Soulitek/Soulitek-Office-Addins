@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using ReplyOnWhatsApp;
 
 namespace RemindOnWhatsApp
@@ -26,17 +27,25 @@ namespace RemindOnWhatsApp
     /// <summary>Reads the meeting the user is looking at. Outlook's objects are used through dynamic, so no Office files are needed.</summary>
     internal static class SelectedMeeting
     {
-        // Outlook's own values: olInspector, olAppointment, olMeetingReceived, olMeetingCanceled, olMeetingReceivedAndCanceled,
-        // olApptMaster, olResource.
-        private const int ItemWindow = 35, Meeting = 26, Received = 3, Cancelled = 5, ReceivedAndCancelled = 7, Series = 1, Room = 3;
+        // Outlook's own values: olInspector, olAppointment, olMeeting, olMeetingReceived, olMeetingCanceled, olMeetingReceivedAndCanceled,
+        // olApptMaster, olOrganizer, olResource.
+        private const int ItemWindow = 35, Meeting = 26, ByUser = 1, Received = 3, Cancelled = 5, ReceivedAndCancelled = 7,
+            Series = 1, Organizer = 0, Room = 3;
         // The click runs inside Outlook, so huge notes must not freeze it.
         private const int NotesLength = 100000;
 
         /// <summary>The meeting in this Outlook window, or null when there is not exactly one.</summary>
         public static MeetingData Read(dynamic window)
         {
-            dynamic item = ItemIn(window);
-            if (item == null || (int)item.Class != Meeting) return null;
+            object item = ItemIn(window);
+            try { return item == null ? null : ReadItem(item); }
+            // Microsoft: while someone holds a meeting from a series, a new read can give an old copy of it, with the old hour.
+            finally { Release(item); }
+        }
+
+        private static MeetingData ReadItem(dynamic item)
+        {
+            if ((int)item.Class != Meeting) return null;
             var status = (int)item.MeetingStatus;
             return new MeetingData
             {
@@ -53,7 +62,8 @@ namespace RemindOnWhatsApp
             try
             {
                 dynamic selection = window.Selection;
-                return (int)selection.Count == 1 ? selection.Item(1) : null;
+                try { return (int)selection.Count == 1 ? selection.Item(1) : null; }
+                finally { Release(selection); }
             }
             catch (Exception)
             {
@@ -69,8 +79,12 @@ namespace RemindOnWhatsApp
             for (var i = 1; i <= (int)recipients.Count; i++)
             {
                 dynamic recipient = recipients.Item(i);
-                if ((int)recipient.Type != Room) people.Add(new Attendee { Name = recipient.Name, Address = AddressOfRecipient(recipient) });
+                var type = (int)recipient.Type;
+                if (type != Room && !(type == Organizer && status == ByUser))
+                    people.Add(new Attendee { Name = recipient.Name, Address = AddressOfRecipient(recipient) });
+                Release(recipient);
             }
+            Release(recipients);
             // Outlook does not always list the organizer with the others.
             if (status == Received) people.Add(OrganizerOf(item));
 
@@ -120,6 +134,11 @@ namespace RemindOnWhatsApp
             dynamic accounts = item.Session.Accounts;
             for (var i = 1; i <= (int)accounts.Count; i++) own.Add((string)accounts.Item(i).SmtpAddress);
             return own;
+        }
+
+        private static void Release(object outlookObject)
+        {
+            if (outlookObject != null && Marshal.IsComObject(outlookObject)) Marshal.ReleaseComObject(outlookObject);
         }
 
         private static string NotesOf(dynamic item)
