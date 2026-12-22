@@ -6,6 +6,7 @@
 |---|---|---|---|
 | **בדיקה לפני שליחה** ל-Word | מראה מה נשאר במסמך לפני ששולחים אותו: הערות, שינויים שלא אושרו, טקסט שלא מולא ופרטי מחבר | [CheckBeforeSending.dotm](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/CheckBeforeSending.dotm) | [word](word/README.md) |
 | **ענה בוואטסאפ** ל-Outlook קלאסי | פותח צ'אט בוואטסאפ עם מי ששלח את המייל | [ReplyOnWhatsApp-Setup.exe](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/ReplyOnWhatsApp-Setup.exe) | [outlook](outlook/README.md) |
+| **תזכורת לפגישה** ל-Outlook קלאסי | פותח צ'אט בוואטסאפ עם תזכורת מוכנה לפגישה שבחרתם ביומן | [RemindOnWhatsApp-Setup.exe](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/RemindOnWhatsApp-Setup.exe) | [outlook](outlook/docs/meeting-reminder.md) |
 
 ![חלון הבדיקה ב-Word](word/docs/images/window.png)
 
