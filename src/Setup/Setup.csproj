@@ -7,12 +7,13 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ReplyOnWhatsApp.Tests" />
-    <!-- Only the build order. The library is carried inside the setup file, not next to it. -->
-    <ProjectReference Include="..\ReplyOnWhatsApp\ReplyOnWhatsApp.csproj" ReferenceOutputAssembly="false" />
+    <Compile Include="..\ReplyOnWhatsApp\Credit.cs" Link="Credit.cs" />
+    <!-- The add-in is carried inside the setup file, not next to it. -->
+    <ProjectReference Include="..\ReplyOnWhatsApp\ReplyOnWhatsApp.csproj" ReferenceOutputAssembly="false" OutputItemType="CarriedAddIn" />
   </ItemGroup>
   <Target Name="CarryAddIn" AfterTargets="ResolveProjectReferences" BeforeTargets="AssignTargetPaths">
     <ItemGroup>
-      <EmbeddedResource Include="..\ReplyOnWhatsApp\bin\$(Configuration)\net48\ReplyOnWhatsApp.dll" LogicalName="ReplyOnWhatsApp.dll" />
+      <EmbeddedResource Include="@(CarriedAddIn)" LogicalName="ReplyOnWhatsApp.dll" />
     </ItemGroup>
   </Target>
 </Project>

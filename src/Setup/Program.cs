@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
 
@@ -6,25 +7,34 @@ namespace ReplyOnWhatsApp.Setup
 {
     internal static class Program
     {
+        /// <summary>Without arguments opens the window. /install and /remove work without one, for IT tools.</summary>
         [STAThread]
         private static int Main(string[] args)
         {
-            var silent = args.Length > 0;
+            if (args.Length > 0) return Run(args[0], Installation.ForThisUser(), OutlookState.OfThisUser());
+
+            Application.EnableVisualStyles();
+            using (var window = new SetupForm(Installation.ForThisUser(), OutlookState.OfThisUser,
+                link => Process.Start(new ProcessStartInfo(link) { UseShellExecute = true })))
+                window.ShowDialog();
+            return 0;
+        }
+
+        /// <returns>0 done, 1 failed or unknown argument, 2 Outlook is open, 3 no classic Outlook to install to.</returns>
+        internal static int Run(string argument, Installation installation, OutlookState outlook)
+        {
+            var install = argument.Equals("/install", StringComparison.OrdinalIgnoreCase);
+            if (!install && !argument.Equals("/remove", StringComparison.OrdinalIgnoreCase)) return 1;
+            if (outlook.Running) return 2;
+            if (install && !outlook.Installed) return 3;
             try
             {
-                var installation = Installation.ForThisUser();
-                switch (silent ? args[0].ToLowerInvariant() : Ask(installation.IsInstalled))
-                {
-                    case "/install": installation.Install(CarriedAddIn()); break;
-                    case "/remove": installation.Remove(); break;
-                    default: return 1;
-                }
-                if (!silent) Show("בוצע. פתח את אאוטלוק מחדש.", MessageBoxButtons.OK);
+                if (install) installation.Install(CarriedAddIn());
+                else installation.Remove();
                 return 0;
             }
-            catch (Exception error)
+            catch (Exception)
             {
-                if (!silent) Show("לא הצליח: " + error.Message, MessageBoxButtons.OK);
                 return 1;
             }
         }
@@ -38,17 +48,5 @@ namespace ReplyOnWhatsApp.Setup
                 return copy.ToArray();
             }
         }
-
-        // Trial version. The real window comes in the last task.
-        private static string Ask(bool installed)
-        {
-            var answer = Show((installed ? "להסיר את הכפתור \"ענה בוואטסאפ\"?" : "להתקין את הכפתור \"ענה בוואטסאפ\"?")
-                + "\nסגור את אאוטלוק לפני שממשיכים.", MessageBoxButtons.YesNo);
-            return answer != DialogResult.Yes ? "" : installed ? "/remove" : "/install";
-        }
-
-        private static DialogResult Show(string text, MessageBoxButtons buttons) =>
-            MessageBox.Show(text, "ענה בוואטסאפ", buttons, MessageBoxIcon.None, MessageBoxDefaultButton.Button1,
-                MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
     }
 }
