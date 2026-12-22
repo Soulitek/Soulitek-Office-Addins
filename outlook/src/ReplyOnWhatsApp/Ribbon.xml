@@ -4,7 +4,7 @@
     <tabs>
       <tab idMso="{tab}">
         <group id="replyOnWhatsAppGroup" label="וואטסאפ">
-          <button id="replyOnWhatsAppButton" size="large" label="ענה בוואטסאפ" imageMso="ReviewNewComment" onAction="OnReplyClick" screentip="ענה בוואטסאפ" supertip="פותח צ'אט בוואטסאפ עם מי ששלח את המייל. נבנה באהבה על ידי Soulitek.co.il"/>
+          <button id="replyOnWhatsAppButton" size="large" label="ענה בוואטסאפ" getImage="OnGetImage" onAction="OnReplyClick" screentip="ענה בוואטסאפ" supertip="פותח צ'אט בוואטסאפ עם מי ששלח את המייל. נבנה באהבה על ידי Soulitek.co.il"/>
         </group>
       </tab>
     </tabs>

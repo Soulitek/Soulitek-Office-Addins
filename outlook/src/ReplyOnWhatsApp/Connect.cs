@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -34,6 +35,10 @@ namespace ReplyOnWhatsApp
             using (var reader = new StreamReader(stream))
                 return reader.ReadToEnd().Replace("{tab}", tab);
         }
+
+        /// <summary>The picture on the button. Outlook finds this method by the name in Ribbon.xml.</summary>
+        public Bitmap OnGetImage(object control) =>
+            new Bitmap(typeof(Connect).Assembly.GetManifestResourceStream("WhatsApp.png"));
 
         /// <summary>The button. Outlook finds this method by the name in Ribbon.xml.</summary>
         public void OnReplyClick(object control)
