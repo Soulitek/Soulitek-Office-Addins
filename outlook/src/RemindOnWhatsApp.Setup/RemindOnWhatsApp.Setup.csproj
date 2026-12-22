@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>RemindOnWhatsApp-Setup</AssemblyName>
+    <RootNamespace>ReplyOnWhatsApp.Setup</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RemindOnWhatsApp.Tests" />
+    <!-- The installer of the first add-in, with this project's Product.cs. -->
+    <Compile Include="..\Setup\Installation.cs;..\Setup\Program.cs;..\Setup\SetupFlow.cs;..\Setup\SetupForm.cs;..\ReplyOnWhatsApp\Credit.cs" LinkBase="Shared" />
+    <!-- The add-in is carried inside the setup file, not next to it. -->
+    <ProjectReference Include="..\RemindOnWhatsApp\RemindOnWhatsApp.csproj" ReferenceOutputAssembly="false" OutputItemType="CarriedAddIn" />
+  </ItemGroup>
+  <Target Name="CarryAddIn" AfterTargets="ResolveProjectReferences" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <EmbeddedResource Include="@(CarriedAddIn)" LogicalName="RemindOnWhatsApp.dll" />
+    </ItemGroup>
+  </Target>
+</Project>

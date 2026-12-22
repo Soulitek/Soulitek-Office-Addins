@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RemindOnWhatsApp", "src\Rem
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RemindOnWhatsApp.Tests", "tests\RemindOnWhatsApp.Tests\RemindOnWhatsApp.Tests.csproj", "{77BBED8F-4F80-4B11-9D88-6FE94815BAE7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RemindOnWhatsApp.Setup", "src\RemindOnWhatsApp.Setup\RemindOnWhatsApp.Setup.csproj", "{A6ED461D-7248-4AE8-A34F-5D9E887101B3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,6 +87,18 @@ Global
 		{77BBED8F-4F80-4B11-9D88-6FE94815BAE7}.Release|x64.Build.0 = Release|Any CPU
 		{77BBED8F-4F80-4B11-9D88-6FE94815BAE7}.Release|x86.ActiveCfg = Release|Any CPU
 		{77BBED8F-4F80-4B11-9D88-6FE94815BAE7}.Release|x86.Build.0 = Release|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Debug|x64.Build.0 = Debug|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Debug|x86.Build.0 = Debug|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Release|x64.ActiveCfg = Release|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Release|x64.Build.0 = Release|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Release|x86.ActiveCfg = Release|Any CPU
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -95,5 +109,6 @@ Global
 		{4F2271DB-2137-432D-A067-721AF06FDD0B} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{FFB21D87-BE86-46FF-8539-5186CB6967AC} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{77BBED8F-4F80-4B11-9D88-6FE94815BAE7} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{A6ED461D-7248-4AE8-A34F-5D9E887101B3} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

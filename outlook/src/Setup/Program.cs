@@ -41,7 +41,7 @@ namespace ReplyOnWhatsApp.Setup
 
         internal static byte[] CarriedAddIn()
         {
-            using (var stream = typeof(Program).Assembly.GetManifestResourceStream("ReplyOnWhatsApp.dll"))
+            using (var stream = typeof(Program).Assembly.GetManifestResourceStream(Product.Library))
             using (var copy = new MemoryStream())
             {
                 stream.CopyTo(copy);

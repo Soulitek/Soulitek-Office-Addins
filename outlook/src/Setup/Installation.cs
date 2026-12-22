@@ -8,9 +8,7 @@ namespace ReplyOnWhatsApp.Setup
     /// <summary>Puts the add-in on the computer for the current user, and takes it off.</summary>
     internal class Installation
     {
-        private const string Id = "{DD2CCC8A-9DD5-459D-A3D3-43CF578321ED}";
-        private const string Name = "ReplyOnWhatsApp.Connect";
-        private const string Library = "ReplyOnWhatsApp.dll";
+        private const string Id = Product.Id, Name = Product.Name;
         // The second place is where 32-bit Outlook looks on 64-bit Windows.
         private static readonly string[] ClassIds = { @"CLSID\" + Id, @"WOW6432Node\CLSID\" + Id };
 
@@ -25,7 +23,7 @@ namespace ReplyOnWhatsApp.Setup
         }
 
         public static Installation ForThisUser() => new Installation(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ReplyOnWhatsApp"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Product.Folder),
             Registry.CurrentUser.CreateSubKey(@"Software\Classes"),
             Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Office\Outlook\Addins"));
 
@@ -37,7 +35,7 @@ namespace ReplyOnWhatsApp.Setup
         public void Install(byte[] dll)
         {
             Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, Library);
+            var path = Path.Combine(folder, Product.Library);
             File.WriteAllBytes(path, dll);
 
             // Read from the file, so .NET gets the name and address in its own spelling.
@@ -51,8 +49,7 @@ namespace ReplyOnWhatsApp.Setup
             }
             Write(classes, Name + @"\CLSID", ("", Id));
             // Last: from here on Outlook tries to load the add-in.
-            Write(addins, Name, ("FriendlyName", "ענה בוואטסאפ"),
-                ("Description", "פותח צ'אט בוואטסאפ עם מי ששלח את המייל"), ("LoadBehavior", 3));
+            Write(addins, Name, ("FriendlyName", Product.Title), ("Description", Product.Description), ("LoadBehavior", 3));
         }
 
         public void Remove()

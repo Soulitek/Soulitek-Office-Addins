@@ -8,6 +8,7 @@
     <InternalsVisibleTo Include="RemindOnWhatsApp.Tests" />
     <!-- Compiled in, not a shared file, so updating or removing one add-in does not touch the other. -->
     <Compile Include="..\ReplyOnWhatsApp\ChatLink.cs;..\ReplyOnWhatsApp\Credit.cs;..\ReplyOnWhatsApp\MailText.cs;..\ReplyOnWhatsApp\NumberStore.cs;..\ReplyOnWhatsApp\OfficeInterfaces.cs;..\ReplyOnWhatsApp\PhoneNumbers.cs;..\ReplyOnWhatsApp\PickNumberForm.cs;..\ReplyOnWhatsApp\PlainText.cs" LinkBase="Shared" />
+    <EmbeddedResource Include="Button.xml;CalendarRibbon.xml;MeetingRibbon.xml" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\ReplyOnWhatsApp\WhatsApp.png" LogicalName="WhatsApp.png" />
   </ItemGroup>
 </Project>
