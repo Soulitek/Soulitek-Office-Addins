@@ -9,5 +9,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <Compile Include="..\ReplyOnWhatsApp.Tests\FakeOutlook.cs" LinkBase="Shared" />
     <ProjectReference Include="..\..\src\RemindOnWhatsApp\RemindOnWhatsApp.csproj" />
+    <ProjectReference Include="..\..\src\RemindOnWhatsApp.Setup\RemindOnWhatsApp.Setup.csproj" />
   </ItemGroup>
 </Project>
