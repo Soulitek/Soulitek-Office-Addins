@@ -1,21 +1,35 @@
 # כפתורים שחוסכים זמן ב-Office
 
-תוספים קטנים בעברית ל-Office ב-Windows. כל תוסף הוא כפתור אחד שעושה דבר אחד, ומותקן לבד.
+תוספים קטנים בעברית ל-Word ול-Outlook ב-Windows. כל תוסף הוא כפתור אחד שעושה דבר אחד. חינם, בלי הרשמה.
 
-| תוסף | מה הוא עושה | הורדה | הסבר והתקנה |
+| תוסף | תוכנה | מה הוא עושה | הורדה |
 |---|---|---|---|
-| **בדיקה לפני שליחה** ל-Word | מראה מה נשאר במסמך לפני ששולחים אותו: הערות, שינויים שלא אושרו, טקסט שלא מולא ופרטי מחבר | [CheckBeforeSending.dotm](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/CheckBeforeSending.dotm) | [word](word/README.md) |
-| **ענה בוואטסאפ** ל-Outlook קלאסי | פותח צ'אט בוואטסאפ עם מי ששלח את המייל | [ReplyOnWhatsApp-Setup.exe](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/ReplyOnWhatsApp-Setup.exe) | [outlook](outlook/README.md) |
-| **תזכורת לפגישה** ל-Outlook קלאסי | פותח צ'אט בוואטסאפ עם תזכורת מוכנה לפגישה שבחרתם ביומן | [RemindOnWhatsApp-Setup.exe](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/RemindOnWhatsApp-Setup.exe) | [outlook](outlook/docs/meeting-reminder.md) |
+| [בדיקה לפני שליחה](word/README.md) | Word | מראה מה נשאר במסמך לפני ששולחים אותו: הערות, שינויים, טקסט שלא מולא ושם המחבר | [הורדה](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/CheckBeforeSending-Setup.exe) |
+| [ענה בוואטסאפ](outlook/README.md) | Outlook קלאסי | פותח צ'אט בוואטסאפ עם מי ששלח את המייל | [הורדה](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/ReplyOnWhatsApp-Setup.exe) |
+| [תזכורת לפגישה](outlook/docs/meeting-reminder.md) | Outlook קלאסי | פותח צ'אט בוואטסאפ עם תזכורת מוכנה לפגישה מהיומן | [הורדה](https://github.com/Soulitek/Soulitek-Office-Addins/releases/latest/download/RemindOnWhatsApp-Setup.exe) |
 
-![חלון הבדיקה ב-Word](word/docs/images/window.png)
+לחיצה על שם התוסף פותחת הסבר קצר עם תמונה.
 
-## מה משותף לכולם
+## התקנה
 
-- מתקינים פעם אחת, בלי הרשאות מנהל ובלי להירשם לשום דבר.
-- התוספים עצמם לא מתחברים לרשת. מה כל אחד שומר או מעביר כתוב בחלק "פרטיות" בהסבר שלו.
+ההתקנה זהה בכל התוספים:
+
+1. מורידים את קובץ ההתקנה מהטבלה.
+2. סוגרים את Word או את Outlook.
+3. פותחים את הקובץ ולוחצים "התקן".
+4. פותחים שוב את התוכנה. הכפתור נמצא בסוף הלשונית "בית".
+
+**Windows מציג אזהרה?** הקבצים לא חתומים, ולכן זה יכול לקרות. אם הורדתם מהדף הזה, לוחצים "מידע נוסף" (More info) ואז "הפעל בכל זאת" (Run anyway).
+
+**עדכון או הסרה:** סוגרים את התוכנה, פותחים את קובץ ההתקנה ולוחצים "עדכן" או "הסר". לעדכון מורידים קודם את הקובץ החדש.
+
+מתקינים בכמה מחשבים? יש [הסבר לאנשי IT](docs/it.md).
+
+## כדאי לדעת
+
+- לא צריך הרשאות מנהל. כל התקנה היא למשתמש אחד.
+- התוספים עצמם לא מתחברים לרשת. בדף של כל תוסף כתוב מה הוא שומר ומה הוא מעביר.
 - אין עדכונים אוטומטיים. גרסה חדשה מורידים מכאן.
-- הקבצים לא חתומים, ולכן Windows או תוכנת אבטחה יכולים להציג אזהרה.
-- כל הקוד פתוח, ברישיון [MIT](LICENSE). אפשר להשתמש, לשנות ולהפיץ.
+- הקוד פתוח, ברישיון [MIT](LICENSE).
 
 נבנה באהבה על ידי [Soulitek.co.il](https://soulitek.co.il)
