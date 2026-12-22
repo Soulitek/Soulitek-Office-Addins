@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.InteropServices;
 using ReplyOnWhatsApp.Tests;
 using Xunit;
 
@@ -83,6 +84,24 @@ namespace RemindOnWhatsApp.Tests
             Recipients = new FakeList(FakeRecipient.Of("איתן", "eitan@X.co.il"), FakeRecipient.Of("דנה כהן", "dana@x.co.il"),
                 FakeRecipient.Of("איתן", "second@x.co.il", 2), FakeRecipient.Of("חדר ישיבות", "room@x.co.il", 3))
         }));
+
+        // An address that Outlook does not list in the accounts, like an alias.
+        [Fact]
+        public void The_organizer_of_the_users_own_meeting_is_the_user() => Assert.Equal(new[] { "דנה כהן dana@x.co.il" }, Others(new FakeMeeting
+        {
+            MeetingStatus = 1,
+            Recipients = new FakeList(FakeRecipient.Of("איתן", "alias@x.co.il", 0), FakeRecipient.Of("דנה כהן", "dana@x.co.il"))
+        }));
+
+        // Otherwise, after a meeting from a series is moved, Outlook can give the old hour on the next click.
+        [Fact]
+        public void The_meeting_is_released_after_reading()
+        {
+            // Any real COM object will do. This one is not a meeting, so reading it also fails in the middle.
+            dynamic item = Activator.CreateInstance(Type.GetTypeFromProgID("Scripting.Dictionary"));
+            Assert.ThrowsAny<Exception>(() => { Read(new FakeMailWindow { CurrentItem = item }); });
+            Assert.Throws<InvalidComObjectException>(() => { var count = item.Count; });
+        }
 
         [Theory]
         [InlineData(false)]

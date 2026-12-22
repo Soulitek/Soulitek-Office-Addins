@@ -14,6 +14,9 @@ namespace RemindOnWhatsApp
         private static readonly Regex Online = new Regex(
             @"://|www\.|@|zoom|teams|meet|webex|skype|whatsapp|online|phone|זום|טימס|וואטסאפ|אונליין|שיחת", RegexOptions.IgnoreCase);
 
+        // PhoneNumbers finds only numbers that can have WhatsApp. Here every phone number counts, also "09-7654321".
+        private static readonly Regex Phone = new Regex(@"(?<![0-9])0(?:[-. ]?[0-9]){8,}|\+[0-9]|(?<![0-9])1[-. ]?[78]00");
+
         // "הרצל 10" or "10 Herzl". Not an hour (10:00) or a date (23.12).
         private static readonly Regex HouseNumber = new Regex(
             @"(?<word>[\p{L}'""״׳]{2,}) (?<number>[1-9][0-9]{0,2})(?![0-9]|[:.][0-9])" +
@@ -22,7 +25,7 @@ namespace RemindOnWhatsApp
         private static readonly string[] NotAStreet =
         {
             "חדר", "ישיבות", "ישיבה", "דיונים", "קומה", "משרד", "אולם", "כיתה", "דירה", "כניסה", "בניין", "בנין", "מבנה", "מגדל",
-            "שער", "עמדה", "סניף", "שלוחה", "שעה", "טלפון", "נייד",
+            "שער", "עמדה", "סניף", "שלוחה", "שעה", "יום", "תאריך", "טלפון", "נייד",
             "Room", "Floor", "Suite", "Office", "Building", "Bldg", "Apt", "Gate", "Hall", "Desk", "Ext", "Conference"
         };
 
@@ -30,11 +33,19 @@ namespace RemindOnWhatsApp
         public static string From(string location)
         {
             var address = Regex.Replace(PlainText.WithoutDirectionMarks(location), @"\s+", " ").Trim();
-            if (address.Length > AddressLength || Online.IsMatch(address) || PhoneNumbers.Find(address).Count > 0) return null;
-            var isStreet = HouseNumber.Matches(address).Cast<Match>()
-                .Any(match => !NotAStreet.Contains(match.Groups["word"].Value, StringComparer.OrdinalIgnoreCase));
-            return isStreet ? address : null;
+            if (address.Length > AddressLength || Online.IsMatch(address) || Phone.IsMatch(address) || PhoneNumbers.Find(address).Count > 0) return null;
+            return HouseNumber.Matches(address).Cast<Match>().Any(match => IsStreet(address, match)) ? address : null;
         }
+
+        // "חדר ישיבות גדול 2" and "חדר מס' 2" are rooms too, so everything from the last comma up to the number is checked.
+        private static bool IsStreet(string address, Match match)
+        {
+            var word = match.Groups["word"];
+            var before = address.Substring(0, word.Index + word.Length).Split(',').Last();
+            return !before.Split(' ').Any(part => IsNotAStreet(part) || Regex.IsMatch(part, "^[בלמה]") && IsNotAStreet(part.Substring(1)));
+        }
+
+        private static bool IsNotAStreet(string word) => NotAStreet.Contains(word.Trim('.', ':', '-', '(', ')'), StringComparer.OrdinalIgnoreCase);
 
         /// <summary>The address search from Waze's documentation.</summary>
         public static string WazeLink(string address) => "https://waze.com/ul?q=" +
