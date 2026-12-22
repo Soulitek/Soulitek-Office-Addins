@@ -58,7 +58,7 @@ namespace RemindOnWhatsApp.Tests
         }
 
         [Theory]
-        [InlineData("Join Zoom Meeting\r\nhttps://zoom.us/j/123\r\nDial by your location\r\n+972 55 330 1762 Israel")]
+        [InlineData("Join Zoom Meeting\r\nhttps://zoom.us/j/123\r\nDial by your location\r\n+972 55 123 4567 Israel")]
         [InlineData("Join: www.example.com\r\n050-1234567")]
         [InlineData("תודה\r\nFrom: Eitan\r\nSent: Monday\r\n050-1234567")]
         public void A_number_in_pasted_notes_asks(string notes)
@@ -100,7 +100,7 @@ namespace RemindOnWhatsApp.Tests
         [Fact]
         public void Foreign_numbers_in_the_notes_are_dial_in_numbers()
         {
-            Run(Meeting("דנה", notes: "+1 346 248 7799 US\r\n+44 7700 900123"));
+            Run(Meeting("דנה", notes: "+1 202 555 0123 US\r\n+44 7700 900123"));
             Assert.Empty(askedWith);
         }
 
