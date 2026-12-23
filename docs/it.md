@@ -7,6 +7,7 @@
 | בדיקה לפני שליחה, ל-Word | `CheckBeforeSending-Setup.exe` |
 | ענה בוואטסאפ, ל-Outlook קלאסי | `ReplyOnWhatsApp-Setup.exe` |
 | תזכורת לפגישה, ל-Outlook קלאסי | `RemindOnWhatsApp-Setup.exe` |
+| הכול ל-PDF אחד, ל-Outlook קלאסי | `AllToOnePdf-Setup.exe` |
 
 התקנה או עדכון:
 

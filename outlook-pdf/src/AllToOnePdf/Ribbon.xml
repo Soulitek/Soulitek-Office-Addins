@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon>
+    <tabs>
+      <tab idMso="{tab}">
+        <group id="allToOnePdfGroup" label="PDF">
+          <button id="allToOnePdfButton" size="large" label="הכול ל-PDF אחד" getImage="OnGetImage" onAction="OnCreateClick" screentip="הכול ל-PDF אחד" supertip="מחבר את התמונות וקובצי ה-PDF של המייל לקובץ PDF אחד. נבנה באהבה על ידי Soulitek.co.il"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

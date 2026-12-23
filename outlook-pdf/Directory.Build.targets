@@ -1,0 +1,14 @@
+<Project>
+  <!-- PDFsharp's package brings more files than joining needs. Leaving them out keeps the setup file small. -->
+  <PropertyGroup>
+    <LeftOut>;PdfSharp.BarCodes;PdfSharp.Charting;PdfSharp.Cryptography;PdfSharp.Quality;PdfSharp.Snippets;PdfSharp.WPFonts;</LeftOut>
+  </PropertyGroup>
+  <Target Name="LeaveOutUnneededFiles" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Update="@(ReferenceCopyLocalPaths)">
+        <BaseName>$([System.String]::Copy('%(Filename)').Replace('.resources', ''))</BaseName>
+      </ReferenceCopyLocalPaths>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="$(LeftOut.Contains(';%(BaseName);'))" />
+    </ItemGroup>
+  </Target>
+</Project>
