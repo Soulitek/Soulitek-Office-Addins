@@ -54,4 +54,5 @@
 
 [כל התוספים](../../README.md) | [הסבר לאנשי IT](../../docs/it.md)
 
-נבנה באהבה על ידי [Soulitek.co.il](https://soulitek.co.il)
+נבנה באהבה ללקוחות של [Soulitek.co.il](https://soulitek.co.il)<br>
+ועכשיו משותף לכולם
