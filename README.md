@@ -33,4 +33,5 @@
 - אין עדכונים אוטומטיים. גרסה חדשה מורידים מכאן.
 - הקוד פתוח, ברישיון [MIT](LICENSE).
 
-נבנה באהבה על ידי [Soulitek.co.il](https://soulitek.co.il)
+נבנה באהבה ללקוחות של [Soulitek.co.il](https://soulitek.co.il)<br>
+ועכשיו משותף לכולם
